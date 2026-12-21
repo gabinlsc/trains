@@ -191,7 +191,16 @@ test('créer une ligne commerciale entre deux gares et choisir son matériel', a
     'Annuler : Modifier la ligne',
   );
   await settings.getByRole('button', { name: 'Supprimer la ligne' }).click();
-  await expect(panel.getByText('Aucune ligne')).toHaveCount(0);
+  await expect(panel.getByText('Aucune ligne pour l’instant')).toBeVisible();
+  await expect(panel.getByRole('button', { name: /L1/ })).toHaveCount(0);
+});
+
+test('l’onglet Lignes d’une carte neuve explique comment créer une ligne', async ({ page }) => {
+  await openMap(page);
+  await page.getByRole('tab', { name: 'Lignes' }).click();
+  const panel = page.getByRole('region', { name: 'Lignes' });
+  await expect(panel.getByText('Aucune ligne pour l’instant')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Nouvelle ligne (L)' })).toBeVisible();
 });
 
 test('le tableau de bord s’ouvre au clavier et présente les indicateurs', async ({ page }) => {

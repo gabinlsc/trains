@@ -70,10 +70,15 @@ test('exporter puis réimporter une sauvegarde, et exporter en GeoJSON', async (
   };
   expect(geo.features).toHaveLength(3);
 
-  page.once('dialog', (dialog) => {
-    void dialog.accept();
-  });
+  // La remise à zéro demande confirmation : annuler la conserve, confirmer l'efface.
   await panel.getByRole('button', { name: 'Nouvelle partie' }).click();
+  await page
+    .getByRole('dialog', { name: 'Nouvelle partie' })
+    .getByRole('button', { name: 'Annuler' })
+    .click();
+  await expect(page.getByRole('button', { name: 'Annuler (Ctrl+Z)' })).toBeEnabled();
+  await panel.getByRole('button', { name: 'Nouvelle partie' }).click();
+  await page.getByRole('button', { name: 'Effacer et recommencer' }).click();
   await expect(page.getByRole('button', { name: 'Annuler (Ctrl+Z)' })).toBeDisabled();
 
   const chooser = page.waitForEvent('filechooser');

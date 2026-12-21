@@ -1,12 +1,12 @@
 <script lang="ts">
   import Dashboard from '../demand/Dashboard.svelte';
-  import LinesPanel from '../editor/LinesPanel.svelte';
   import { t } from '../i18n/index.ts';
-  import GamePanel from '../storage/GamePanel.svelte';
   import { icons, type IconName } from '../ui/icons.ts';
   import Tabs from '../ui/Tabs.svelte';
   import type { GameSession, PanelTab } from './session.svelte.ts';
   import BuildTab from './tabs/BuildTab.svelte';
+  import GameTab from './tabs/GameTab.svelte';
+  import LinesTab from './tabs/LinesTab.svelte';
 
   let { session }: { session: GameSession } = $props();
   const editor = $derived(session.editor);
@@ -112,7 +112,7 @@
             {#if id === 'build'}
               <BuildTab {session} />
             {:else if id === 'lines'}
-              <LinesPanel store={editor} demand={session.demand} />
+              <LinesTab {session} />
             {:else if id === 'stats'}
               <Dashboard
                 store={editor}
@@ -123,7 +123,7 @@
                 }}
               />
             {:else if id === 'game'}
-              <GamePanel store={editor} persistence={session.persistence} />
+              <GameTab {session} />
             {:else}
               <p class="soon">{t('panel.soon')}</p>
             {/if}
@@ -217,10 +217,8 @@
     color: var(--text-muted);
   }
 
-  /* Les panneaux d'origine, conçus en surimpression, se posent ici dans le flux. */
-  .host :global(.lines),
-  .host :global(.dashboard),
-  .host :global(.game) {
+  /* Le tableau de bord, conçu en surimpression, se pose ici dans le flux. */
+  .host :global(.dashboard) {
     position: static;
     inset: auto;
     width: auto;
