@@ -3,15 +3,26 @@
 
   interface Props {
     text: string;
-    children: Snippet;
+    /** Reçoit l'id de l'infobulle : à poser en `aria-describedby` sur l'élément focalisable. */
+    children: Snippet<[string]>;
   }
 
   let { text, children }: Props = $props();
   const id = $props.id();
+  let dismissed = $state(false);
 </script>
 
-<span class="tip" aria-describedby={id}>
-  {@render children()}
+<span
+  class="tip"
+  class:dismissed
+  role="presentation"
+  onpointerenter={() => (dismissed = false)}
+  onfocusin={() => (dismissed = false)}
+  onkeydown={(e) => {
+    if (e.key === 'Escape') dismissed = true;
+  }}
+>
+  {@render children(id)}
   <span class="bubble" role="tooltip" {id}>{text}</span>
 </span>
 
@@ -36,8 +47,8 @@
     pointer-events: none;
     z-index: 10;
   }
-  .tip:hover .bubble,
-  .tip:focus-within .bubble {
+  .tip:hover:not(.dismissed) .bubble,
+  .tip:focus-within:not(.dismissed) .bubble {
     visibility: visible;
   }
 </style>

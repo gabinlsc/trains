@@ -11,16 +11,18 @@
   let { label, value, tone = 'default', hint }: Props = $props();
 </script>
 
-{#snippet body()}
+{#snippet body(describedby?: string)}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="tile {tone}" tabindex={hint ? 0 : undefined}>
+  <div class="tile {tone}" tabindex={hint ? 0 : undefined} aria-describedby={describedby}>
     <span class="label">{label}</span>
     <span class="value figure">{value}</span>
   </div>
 {/snippet}
 
 {#if hint}
-  <Tooltip text={hint}>{@render body()}</Tooltip>
+  <Tooltip text={hint}>
+    {#snippet children(id: string)}{@render body(id)}{/snippet}
+  </Tooltip>
 {:else}
   {@render body()}
 {/if}

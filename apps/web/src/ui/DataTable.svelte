@@ -1,11 +1,13 @@
 <script lang="ts" generics="R">
   import { t } from '../i18n/index.ts';
+  import { sortRows, type SortDirection } from './sort.ts';
 
   interface Column {
     key: string;
     label: string;
     numeric?: boolean;
     cell: (row: R) => string;
+    sortValue?: (row: R) => number | string;
   }
   interface Props {
     label: string;
@@ -18,12 +20,20 @@
 
   let { label, columns, rows, sortKey = $bindable(), onrowclick, empty }: Props = $props();
 
+  let direction = $state<SortDirection>('ascending');
+
   const sorted = $derived.by(() => {
     const col = columns.find((c) => c.key === sortKey);
-    if (!col) return rows;
-    const collator = new Intl.Collator('fr', { numeric: true });
-    return [...rows].sort((a, b) => collator.compare(col.cell(a), col.cell(b)));
+    return col ? sortRows(rows, col, direction) : rows;
   });
+
+  function sortBy(key: string): void {
+    if (sortKey === key) direction = direction === 'ascending' ? 'descending' : 'ascending';
+    else {
+      sortKey = key;
+      direction = 'ascending';
+    }
+  }
 </script>
 
 {#if rows.length === 0}
@@ -36,13 +46,15 @@
         {#each columns as col (col.key)}
           <th
             scope="col"
-            aria-sort={sortKey === col.key ? 'ascending' : 'none'}
+            aria-sort={sortKey === col.key ? direction : 'none'}
             class:num={col.numeric}
           >
             <button
               type="button"
               aria-label={t('ui.sortBy', { column: col.label })}
-              onclick={() => (sortKey = col.key)}
+              onclick={() => {
+                sortBy(col.key);
+              }}
             >
               {col.label}
             </button>
