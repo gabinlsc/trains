@@ -165,6 +165,13 @@
       'bottom-right',
     );
 
+    session.registerFocus((position) => {
+      map?.flyTo({
+        center: position,
+        zoom: Math.max(map.getZoom(), 11),
+        essential: false,
+      });
+    });
     overlays.attach(map, appliedTheme);
     controller = new EditorController(map, editor, appliedTheme);
 
@@ -230,6 +237,7 @@
   });
 
   onDestroy(() => {
+    session.registerFocus(null);
     map?.remove();
     map = null;
   });

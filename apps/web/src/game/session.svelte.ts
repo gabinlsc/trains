@@ -1,3 +1,4 @@
+import type { Position } from '@trains/shared';
 import { DemandModel } from '../demand/model.svelte.ts';
 import { EditorStore } from '../editor/store.svelte.ts';
 import { OverlayManager } from '../map/layers/overlays.svelte.ts';
@@ -22,6 +23,9 @@ export class GameSession {
   /** Tiroir du profil en long déplié. */
   profileOpen = $state(true);
 
+  /** Centrage de la carte, enregistré par `MapView` tant qu'elle existe. */
+  private flyTo: ((position: Position) => void) | null = null;
+
   constructor() {
     this.persistence = new GamePersistence(
       this.editor,
@@ -34,6 +38,16 @@ export class GameSession {
   openTab(tab: PanelTab): void {
     this.tab = tab;
     this.panelOpen = true;
+  }
+
+  /** Branche (ou débranche, avec null) le centrage de la carte. */
+  registerFocus(flyTo: ((position: Position) => void) | null): void {
+    this.flyTo = flyTo;
+  }
+
+  /** Centre la carte sur une position ; sans carte, ne fait rien. */
+  focus(position: Position): void {
+    this.flyTo?.(position);
   }
 
   /** Écrit la sauvegarde en attente et libère le worker de demande. */

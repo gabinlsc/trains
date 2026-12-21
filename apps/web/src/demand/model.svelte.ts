@@ -1,4 +1,4 @@
-import type { DemandResult } from '@trains/engine';
+import type { DemandResult, Zone } from '@trains/engine';
 import type { Network } from '@trains/shared';
 import { loadDataFile, type Table } from '../map/layers/data.ts';
 import { debounce } from '../storage/projects.ts';
@@ -16,6 +16,8 @@ export type DemandStatus = 'idle' | 'loading' | 'computing' | 'ready' | 'unavail
 export class DemandModel {
   status = $state<DemandStatus>('idle');
   result = $state.raw<DemandResult | null>(null);
+  /** Communes chargées, pour compter celles d'un bassin ; vide tant qu'elles ne le sont pas. */
+  zones = $state.raw<Zone[]>([]);
   private worker: Worker | null = null;
   private ready: Promise<boolean> | null = null;
   private latest = 0;
@@ -35,7 +37,8 @@ export class DemandModel {
           this.result = event.data.result;
           this.status = 'ready';
         };
-        const message: DemandRequest = { type: 'zones', zones: zonesFromTable(table) };
+        this.zones = zonesFromTable(table);
+        const message: DemandRequest = { type: 'zones', zones: this.zones };
         this.worker.postMessage(message);
         return true;
       } catch {

@@ -7,6 +7,7 @@
   import BuildTab from './tabs/BuildTab.svelte';
   import GameTab from './tabs/GameTab.svelte';
   import LinesTab from './tabs/LinesTab.svelte';
+  import StationsTab from './tabs/StationsTab.svelte';
 
   let { session }: { session: GameSession } = $props();
   const editor = $derived(session.editor);
@@ -113,6 +114,8 @@
               <BuildTab {session} />
             {:else if id === 'lines'}
               <LinesTab {session} />
+            {:else if id === 'stations'}
+              <StationsTab {session} />
             {:else if id === 'stats'}
               <Dashboard
                 store={editor}
