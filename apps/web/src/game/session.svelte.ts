@@ -5,6 +5,7 @@ import { OverlayManager } from '../map/layers/overlays.svelte.ts';
 import { GamePersistence } from '../storage/persistence.svelte.ts';
 import { GameStorage } from '../storage/projects.ts';
 import { GameClock } from './clock.svelte.ts';
+import { loadTutorial } from './tutorial.ts';
 
 export type PanelTab = 'build' | 'lines' | 'stations' | 'finance' | 'stats' | 'game';
 
@@ -17,7 +18,8 @@ export class GameSession {
   readonly clock = new GameClock();
   tab = $state<PanelTab>('build');
   panelOpen = $state(true);
-  goalsOpen = $state(true);
+  /** Colonne Objectifs affichée ; masquée pour de bon une fois fermée. */
+  goalsOpen = $state(!loadTutorial().hidden);
   /** Carte de chaleur des montées en gare (onglet Statistiques). */
   heat = $state(false);
   /** Tiroir du profil en long déplié. */

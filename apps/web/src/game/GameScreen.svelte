@@ -4,6 +4,7 @@
   import MapView from '../map/MapView.svelte';
   import LayersBar from './LayersBar.svelte';
   import Hud from './Hud.svelte';
+  import Goals from './Goals.svelte';
   import SidePanel from './SidePanel.svelte';
   import type { GameSession } from './session.svelte.ts';
 
@@ -39,7 +40,9 @@
       <h1 class="visually-hidden">{t('map.title')}</h1>
       <MapView {session} />
     </main>
-    <aside class="slot goals" data-slot="goals"></aside>
+    {#if session.goalsOpen}
+      <aside class="slot goals" data-slot="goals"><Goals {session} /></aside>
+    {/if}
     <div class="slot layers" data-slot="layers"><LayersBar {session} /></div>
   </div>
 </div>
