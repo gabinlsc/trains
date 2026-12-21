@@ -17,7 +17,9 @@ describe('catalogue des calques', () => {
       BASEMAP_SOURCE,
       RELIEF_DEM_SOURCE,
       RELIEF_CONTOURS_SOURCE,
-      ...OVERLAYS.filter((o) => o.load).map((o) => sourceId(dataKeyOf(o))),
+      ...OVERLAYS.filter((o) => Boolean(o.load) || o.external === true).map((o) =>
+        sourceId(dataKeyOf(o)),
+      ),
     ]);
     for (const overlay of OVERLAYS) {
       for (const layer of overlay.layers('dark')) {
@@ -40,12 +42,12 @@ describe('catalogue des calques', () => {
     }
   });
 
-  it('affiche par défaut le réseau réel et les communes', () => {
+  it('affiche par défaut la demande et le réseau réel', () => {
     expect(
       OVERLAYS.filter((o) => o.defaultVisible)
         .map((o) => o.id)
         .sort(),
-    ).toEqual(['communes', 'real-network']);
+    ).toEqual(['demand', 'real-network']);
   });
 
   it('crédite les producteurs de données', () => {

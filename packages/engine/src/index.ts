@@ -8,3 +8,4 @@ export * from './routing.ts';
 export * from './travel.ts';
 export * from './demand.ts';
 export * from './carbon.ts';
+export * from './trains.ts';

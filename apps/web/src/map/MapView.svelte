@@ -12,25 +12,20 @@
   } from 'maplibre-gl';
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
   import { Protocol } from 'pmtiles';
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
+  import { trainsAt } from '@trains/engine';
+  import type { GameSession } from '../game/session.svelte.ts';
+  import { trainFeatures, trainServices } from '../game/trains.ts';
+  import { shortcutAction } from '../game/shortcuts.ts';
   import { t } from '../i18n/index.ts';
   import { theme } from '../lib/theme.svelte.ts';
   import { EditorController } from '../editor/controller.ts';
   import type { SnapTarget } from '../editor/snap.ts';
-  import { EditorStore } from '../editor/store.svelte.ts';
-  import Dashboard from '../demand/Dashboard.svelte';
-  import { DemandModel } from '../demand/model.svelte.ts';
-  import Inspector from '../editor/Inspector.svelte';
-  import LinesPanel from '../editor/LinesPanel.svelte';
   import ProfileDrawer from '../editor/ProfileDrawer.svelte';
-  import Toolbar from '../editor/Toolbar.svelte';
-  import GamePanel from '../storage/GamePanel.svelte';
-  import { GamePersistence } from '../storage/persistence.svelte.ts';
-  import { GameStorage } from '../storage/projects.ts';
+  import ShortcutsHelp from '../game/ShortcutsHelp.svelte';
   import { loadDataFile, type Table } from './layers/data.ts';
   import { DATA_ATTRIBUTIONS } from './layers/catalog.ts';
-  import LayersPanel from './layers/LayersPanel.svelte';
-  import { OverlayManager } from './layers/overlays.svelte.ts';
+  import { demandBubbles } from './layers/demand-bubbles.ts';
   import { BASEMAP_ATTRIBUTION, BASEMAP_SOURCE, buildStyle } from './style.ts';
   import { FRANCE_BOUNDS, MAX_BOUNDS, MAX_ZOOM, MIN_ZOOM } from './view.ts';
 
@@ -39,15 +34,10 @@
   let basemapError = $state(false);
   let webglError = $state(false);
   let appliedTheme = theme.effective;
-  const overlays = new OverlayManager();
-  const editor = new EditorStore();
-  const demand = new DemandModel();
-  let heat = $state<boolean>(false);
-  const persistence = new GamePersistence(
-    editor,
-    typeof indexedDB === 'undefined' ? null : new GameStorage(indexedDB),
-  );
-  void persistence.restore();
+  let { session }: { session: GameSession } = $props();
+  // La session vit autant que la page : ses références ne changent pas.
+  // svelte-ignore state_referenced_locally
+  const { editor, demand, overlays, persistence } = session;
   let controller: EditorController | null = null;
   let stationsRequested = false;
 
@@ -70,53 +60,79 @@
     }
   }
 
+  /** Rafraîchissement des trains avec mouvement réduit (ms réelles). */
+  const REDUCED_MOTION_REFRESH_MS = 5000;
+
+  let helpOpen = $state(false);
+
+  /** Champs où l'on saisit du texte ; une case à cocher garde le focus sans rien saisir. */
+  const TYPING =
+    'textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"])';
+
   /** Raccourcis clavier de l'éditeur ; inactifs pendant la saisie dans un champ. */
   function onKeydown(event: KeyboardEvent): void {
-    const target = event.target as HTMLElement | null;
-    // Seuls les champs de saisie bloquent les raccourcis ; une case à cocher
-    // (panneau des calques) garde le focus sans rien saisir.
-    const typing =
-      'textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"])';
-    if (target?.closest(typing)) return;
-    const mod = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
-    if (mod && key === 'z') {
-      event.preventDefault();
-      if (event.shiftKey) editor.redo();
-      else editor.undo();
-    } else if (mod && key === 'y') {
-      event.preventDefault();
-      editor.redo();
-    } else if (mod) {
-      return;
-    } else if (key === 'v') {
-      controller?.cancel();
-      editor.setTool('select');
-    } else if (key === 't') {
-      editor.setTool('draw');
-    } else if (key === 'b') {
-      editor.dashboard = !editor.dashboard;
-    } else if (key === 'l') {
-      controller?.cancel();
-      editor.setTool('line');
-    } else if (key === 'enter' && editor.tool === 'line') {
-      editor.finishLine();
-    } else if (key === 'escape' && editor.tool === 'line') {
-      editor.setTool('select');
-    } else if (key === 'backspace' && editor.tool === 'line' && editor.lineDraft.length > 0) {
-      event.preventDefault();
-      editor.removeLastStop();
-    } else if (key === 'enter' && controller?.drafting) {
-      controller.finish();
-    } else if (key === 'escape') {
-      if (controller?.drafting) controller.cancel();
-      else editor.clearSelection();
-    } else if (key === 'backspace' && controller?.drafting) {
-      event.preventDefault();
-      controller.undoPoint();
-    } else if ((key === 'delete' || key === 'backspace') && editor.selection.size > 0) {
-      event.preventDefault();
-      editor.deleteSelection();
+    // Sous une boîte de dialogue modale, le clavier lui appartient (Échap compris).
+    if (document.querySelector('dialog[open]')) return;
+    const target = event.target instanceof Element ? event.target : null;
+    const action = shortcutAction(
+      {
+        key: event.key,
+        code: event.code,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        shiftKey: event.shiftKey,
+        typing: Boolean(target?.closest(TYPING)),
+      },
+      {
+        tool: editor.tool,
+        drafting: controller?.drafting ?? false,
+        lineDraftLength: editor.lineDraft.length,
+        hasSelection: editor.selection.size > 0,
+      },
+    );
+    if (!action) return;
+    // Sous 768 px la carte se consulte seulement : aucun outil de tracé.
+    if (session.small && action.kind === 'tool' && action.tool !== 'select') return;
+    switch (action.kind) {
+      case 'undo':
+        event.preventDefault();
+        editor.undo();
+        break;
+      case 'redo':
+        event.preventDefault();
+        editor.redo();
+        break;
+      case 'tool':
+        // Le brouillon n'est abandonné que si l'outil change (T en plein tracé le garde).
+        if (action.tool !== editor.tool) controller?.cancel();
+        editor.setTool(action.tool);
+        // La palette d'outils et l'inspecteur sont dans l'onglet Construire.
+        session.revealEditor();
+        break;
+      case 'tab':
+        session.openTab(action.tab);
+        break;
+      case 'finish':
+        if (editor.tool === 'line') editor.finishLine();
+        else controller?.finish();
+        break;
+      case 'cancel':
+        if (editor.tool !== 'select' && editor.tool !== 'draw') editor.setTool('select');
+        else if (controller?.drafting) controller.cancel();
+        else editor.clearSelection();
+        break;
+      case 'back':
+        event.preventDefault();
+        if (editor.tool === 'line') editor.removeLastStop();
+        else controller?.undoPoint();
+        break;
+      case 'delete':
+        event.preventDefault();
+        editor.deleteSelection();
+        break;
+      case 'help':
+        helpOpen = true;
+        break;
     }
   }
 
@@ -165,7 +181,15 @@
       'bottom-right',
     );
 
+    session.registerFocus((position) => {
+      map?.flyTo({
+        center: position,
+        zoom: Math.max(map.getZoom(), 11),
+        essential: false,
+      });
+    });
     overlays.attach(map, appliedTheme);
+    demand.preload();
     controller = new EditorController(map, editor, appliedTheme);
 
     map.on('error', (event: MapErrorEvent & { sourceId?: string }) => {
@@ -198,10 +222,43 @@
     controller?.renderLineDraft(editor.lineDraft);
   });
 
+  // Trains : services recalculés au changement du réseau seulement ; à chaque
+  // pas, positions à l'heure du jeu. Au plus 10 mises à jour par seconde, aucune
+  // en pause ni onglet masqué ; avec mouvement réduit, pas d'animation : les
+  // positions se rafraîchissent d'un bloc toutes les 5 secondes.
+  /** Positions courantes des trains (attribut `data-trains`, lu par les tests E2E). */
+  let trainsSignature = $state('');
+  const trainServicesNow = $derived(trainServices(session.snapshot.network));
+  $effect(() => {
+    const services = trainServicesNow;
+    const network = session.snapshot.network;
+    const clock = session.clock;
+    const push = (): void => {
+      const data = trainFeatures(network, services, trainsAt(services, clock.minuteOfDay));
+      controller?.setTrains(data);
+      // La signature ne sert qu'aux tests E2E, qui posent ce drapeau avant le chargement.
+      if ((window as unknown as { __E2E__?: boolean }).__E2E__) {
+        trainsSignature = data.features.map((f) => f.geometry.coordinates.join(',')).join(';');
+      }
+    };
+    untrack(push);
+    if (clock.speed === 'pause') return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setInterval(
+      () => {
+        if (!document.hidden) push();
+      },
+      reduced ? REDUCED_MOTION_REFRESH_MS : 100,
+    );
+    return () => {
+      clearInterval(timer);
+    };
+  });
+
   // Carte de chaleur : montées par gare, rapportées à la gare la plus chargée.
   $effect(() => {
     const result = demand.result;
-    if (!heat || !result) {
+    if (!session.heat || !result) {
       controller?.setHeat(null);
       return;
     }
@@ -211,6 +268,20 @@
         const node = editor.network.nodes[id];
         return node ? [{ position: node.position, weight: value / max }] : [];
       }),
+    );
+  });
+
+  // Bulles de demande : la source est mise à jour à chaque nouveau résultat, jamais
+  // recréée. Dépend des parts et du seul passage à (ou depuis) « indisponible », pas
+  // de chaque changement d'état du calcul.
+  const demandUnavailable = $derived(demand.status === 'unavailable');
+  const zoneShares = $derived(demand.result?.zoneShares ?? null);
+  $effect(() => {
+    const table = demand.zonesTable;
+    if (!table) return;
+    overlays.setData(
+      'demand',
+      demandBubbles(table, demandUnavailable ? 'unavailable' : zoneShares),
     );
   });
 
@@ -230,8 +301,7 @@
   });
 
   onDestroy(() => {
-    persistence.schedule.flush();
-    demand.dispose();
+    session.registerFocus(null);
     map?.remove();
     map = null;
   });
@@ -245,17 +315,16 @@
 />
 
 <div class="map-wrap">
-  <div class="map" bind:this={container} role="region" aria-label={t('map.label')}></div>
+  <div
+    class="map"
+    bind:this={container}
+    role="region"
+    aria-label={t('map.label')}
+    data-trains={trainsSignature}
+  ></div>
+  <ShortcutsHelp bind:open={helpOpen} />
   {#if !webglError}
-    <LayersPanel manager={overlays} />
-    <Toolbar store={editor} />
-    <Inspector store={editor} {demand} />
-    <LinesPanel store={editor} {demand} />
-    <GamePanel store={editor} {persistence} />
-    {#if editor.dashboard}
-      <Dashboard store={editor} {demand} bind:heat />
-    {/if}
-    <ProfileDrawer store={editor} />
+    <ProfileDrawer store={editor} bind:open={session.profileOpen} />
   {/if}
   {#if basemapError}
     <p class="banner" role="status">{t('map.basemapUnavailable')}</p>

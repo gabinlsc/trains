@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assignZones,
   carCost,
   catchments,
   computeDemand,
@@ -55,6 +56,13 @@ describe('rabattement', () => {
     expect(area.get('paris')?.accessMin).toBeGreaterThan(5);
     expect(area.get('lyon')?.population).toBe(1_660_000);
     expect(catchments(ZONES, [{ id: 'x', position: [0, 0] }]).get('x')?.population).toBe(0);
+  });
+
+  it('compte les communes du bassin, sans celles sans habitant', () => {
+    const area = catchments([...ZONES, { population: 0, position: PARIS }], STATIONS);
+    expect(area.get('paris')?.communes).toBe(2);
+    expect(area.get('lyon')?.communes).toBe(1);
+    expect(catchments(ZONES, [{ id: 'x', position: [0, 0] }]).get('x')?.communes).toBe(0);
   });
 });
 
@@ -129,5 +137,90 @@ describe('demande et affectation', () => {
     expect(minutes[paris]?.[lyon]).toBeCloseTo(direct);
     expect(minutes[lyon]?.[paris]).toBeCloseTo(minutes[paris]?.[lyon] ?? 0);
     expect(stations).not.toContain('nantes');
+  });
+});
+
+describe('part du train par commune', () => {
+  const lgv = line('lgv', ['paris', 'lyon'], 0.25, 30);
+
+  it('donne une part par commune, dans l’ordre des communes', () => {
+    const result = computeDemand(ZONES, STATIONS, [lgv]);
+    expect(result.zoneShares).toHaveLength(ZONES.length);
+    // Dijon et Nantes ne sont pas desservies : hors rayon d'une gare desservie.
+    expect(result.zoneShares[3]).toBe(0);
+    expect(result.zoneShares[4]).toBe(0);
+  });
+
+  it('applique la même part aux communes d’une même gare', () => {
+    const { zoneShares } = computeDemand(ZONES, STATIONS, [lgv]);
+    expect(zoneShares[0]).toBeGreaterThan(0);
+    expect(zoneShares[1]).toBe(zoneShares[0]);
+  });
+
+  it('égale la part globale quand une seule relation existe', () => {
+    const result = computeDemand(ZONES, STATIONS, [lgv]);
+    const global = result.railTripsPerDay / result.marketTripsPerDay;
+    for (const i of [0, 1, 2]) {
+      expect(result.zoneShares[i]).toBeGreaterThan(0);
+      expect(result.zoneShares[i]).toBeLessThan(1);
+      expect(result.zoneShares[i]).toBeCloseTo(global, 9);
+    }
+  });
+
+  it('vaut 0 partout sans ligne', () => {
+    const result = computeDemand(ZONES, STATIONS, []);
+    expect(result.zoneShares).toEqual(ZONES.map(() => 0));
+  });
+
+  it('pondère par le marché de chaque gare d’origine', () => {
+    const stops = ['paris', 'dijon', 'lyon'];
+    const result = computeDemand(ZONES, STATIONS, [line('l', stops, 0.25, 30)]);
+    const served = STATIONS.filter((st) => stops.includes(st.id));
+    const area = catchments(ZONES, served);
+    const pos = new Map(STATIONS.map((st) => [st.id, st.position]));
+    const l = line('l', stops, 0.25, 30);
+    // Part attendue d'une origine : somme des trajets train sur somme du marché.
+    const expected = (origin: string): number => {
+      let rail = 0;
+      let market = 0;
+      for (const dest of stops.filter((id) => id !== origin)) {
+        const a = area.get(origin) as { population: number; accessMin: number };
+        const b = area.get(dest) as { population: number; accessMin: number };
+        const crow = haversineDistance(pos.get(origin) as LngLat, pos.get(dest) as LngLat);
+        const km = Math.max(crow / 1000, 10);
+        const trips = (3.5e-4 * a.population * b.population) / (km * km) / 2;
+        const [lo, hi] = [stops.indexOf(origin), stops.indexOf(dest)].sort();
+        let seconds = 0;
+        let meters = 0;
+        for (let k = lo as number; k < (hi as number); k++) {
+          seconds += l.legTimesS[k] as number;
+          meters += l.legLengthsM[k] as number;
+        }
+        const ride = 15 + seconds / 60 + ((meters / 1000) * 0.11 * 60) / 25;
+        market += trips;
+        rail += trips * railShare(a.accessMin + ride + b.accessMin + 30, carCost(crow));
+      }
+      return rail / market;
+    };
+    const shares = new Map(stops.map((id) => [id, expected(id)]));
+    // Paris, Lyon et Dijon : zones 0 et 1 (Paris), 2 (Lyon), 3 (Dijon).
+    expect(result.zoneShares[0]).toBeCloseTo(shares.get('paris') as number, 9);
+    expect(result.zoneShares[1]).toBeCloseTo(shares.get('paris') as number, 9);
+    expect(result.zoneShares[2]).toBeCloseTo(shares.get('lyon') as number, 9);
+    expect(result.zoneShares[3]).toBeCloseTo(shares.get('dijon') as number, 9);
+    expect(result.zoneShares[4]).toBe(0);
+    expect(shares.get('paris')).not.toBeCloseTo(shares.get('dijon') as number, 3);
+    expect(shares.get('paris')).not.toBeCloseTo(shares.get('lyon') as number, 3);
+  });
+
+  it('assigne les communes à leur gare, ou à aucune', () => {
+    expect(assignZones(ZONES, STATIONS)).toEqual(['paris', 'paris', 'lyon', 'dijon', 'nantes']);
+    expect(assignZones(ZONES, [STATIONS[0] as (typeof STATIONS)[number]])).toEqual([
+      'paris',
+      'paris',
+      null,
+      null,
+      null,
+    ]);
   });
 });

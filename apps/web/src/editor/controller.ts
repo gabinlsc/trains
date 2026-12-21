@@ -20,11 +20,23 @@ const SRC = {
   lines: 'editor-lines',
   lineDraft: 'editor-line-draft',
   heat: 'editor-heat',
+  trains: 'editor-trains',
 } as const;
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 /** Couleur des lignes du joueur : franche, distincte du réseau réel en gris. */
 const PLAYER = { light: '#c8102e', dark: '#ff6b7f' } as const;
+
+/** Décalage des lignes commerciales, partagé par la ligne et son liseré. */
+const LINE_OFFSET = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  5,
+  ['*', ['get', 'offset'], 2.5],
+  12,
+  ['*', ['get', 'offset'], 5],
+] as const;
 
 function layers(theme: Theme): LayerSpecification[] {
   const ink = theme === 'dark' ? '#eef0f3' : '#14181f';
@@ -98,6 +110,18 @@ function layers(theme: Theme): LayerSpecification[] {
       },
     },
     {
+      // Liseré clair de 2 px de chaque côté, pour détacher la ligne du fond.
+      id: 'editor-lines-casing',
+      type: 'line',
+      source: SRC.lines,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': paper,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 12, 8],
+        'line-offset': LINE_OFFSET as never,
+      },
+    },
+    {
       // Lignes commerciales, au-dessus des voies, décalées quand elles se
       // partagent un tronçon.
       id: 'editor-lines',
@@ -107,15 +131,7 @@ function layers(theme: Theme): LayerSpecification[] {
       paint: {
         'line-color': ['get', 'color'],
         'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 12, 4],
-        'line-offset': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          5,
-          ['*', ['get', 'offset'], 2.5],
-          12,
-          ['*', ['get', 'offset'], 5],
-        ],
+        'line-offset': LINE_OFFSET as never,
       },
     },
     {
@@ -172,7 +188,7 @@ function layers(theme: Theme): LayerSpecification[] {
         'circle-stroke-color': [
           'case',
           ['==', ['get', 'kind'], 'station'],
-          ['match', ['get', 'station'], 'tgv', accent, ink],
+          ink,
           ['get', 'flyover'],
           ink,
           paper,
@@ -213,7 +229,47 @@ function layers(theme: Theme): LayerSpecification[] {
       },
       paint: { 'text-color': ink, 'text-halo-color': paper, 'text-halo-width': 1.5 },
     },
+    {
+      // Trains : rectangle sombre orienté par le cap, pastille à la couleur de la ligne.
+      id: 'editor-trains',
+      type: 'symbol',
+      source: SRC.trains,
+      layout: {
+        'icon-image': TRAIN_ICON,
+        'icon-rotate': ['-', ['get', 'bearing'], 90],
+        'icon-rotation-alignment': 'map',
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.45, 12, 1],
+      },
+      paint: { 'icon-color': '#13213A', 'icon-halo-color': '#FFFDF8', 'icon-halo-width': 1 },
+    },
+    {
+      id: 'editor-trains-dot',
+      type: 'circle',
+      source: SRC.trains,
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 2, 12, 4],
+        'circle-color': ['get', 'color'],
+      },
+    },
   ];
+}
+
+const TRAIN_ICON = 'editor-train';
+
+/** Rectangle blanc (image SDF, teintée par la couche), dessiné sans ressource externe. */
+function trainIcon(): ImageData | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = 20;
+  canvas.height = 10;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.roundRect(1, 1, 18, 8, 2);
+  ctx.fill();
+  return ctx.getImageData(0, 0, 20, 10);
 }
 
 /**
@@ -225,6 +281,8 @@ export class EditorController {
   private hover: DraftPoint | null = null;
   private dragging: Id | null = null;
   private theme: Theme;
+  /** Dernières positions de trains, réappliquées après un changement de style. */
+  private trains: FeatureCollection = EMPTY;
   /** Gares réelles proposées à l'aimantation (chargées par la page). */
   stations: SnapTarget[] = [];
 
@@ -274,10 +332,15 @@ export class EditorController {
     for (const id of Object.values(SRC)) {
       if (!this.map.getSource(id)) this.map.addSource(id, { type: 'geojson', data: EMPTY });
     }
+    if (!this.map.hasImage(TRAIN_ICON)) {
+      const icon = trainIcon();
+      if (icon) this.map.addImage(TRAIN_ICON, icon, { sdf: true });
+    }
     for (const layer of layers(this.theme)) {
       if (!this.map.getLayer(layer.id)) this.map.addLayer(layer);
     }
     this.render();
+    void this.map.getSource<GeoJSONSource>(SRC.trains)?.setData(this.trains);
   }
 
   /** Redessine le réseau et la sélection (appelé à chaque changement d'état). */
@@ -293,6 +356,12 @@ export class EditorController {
     this.map.setFilter('editor-segments-selected', selected as never);
     this.map.setFilter('editor-nodes-selected', selected as never);
     this.renderDraft();
+  }
+
+  /** Trains en circulation (source `editor-trains`). */
+  setTrains(data: FeatureCollection): void {
+    this.trains = data;
+    void this.map.getSource<GeoJSONSource>(SRC.trains)?.setData(data);
   }
 
   /** Carte de chaleur des montées ; null l'efface. */
@@ -396,6 +465,21 @@ export class EditorController {
       this.renderDraft();
       return;
     }
+    if (this.store.tool === 'station' || this.store.tool === 'junction') {
+      const snap = this.segmentSnap(e);
+      if (snap?.kind === 'segment') {
+        this.store.placeOnSegment(snap.id, snap.position, this.store.tool);
+      }
+      return;
+    }
+    if (this.store.tool === 'delete') {
+      const target = this.map.queryRenderedFeatures(e.point, {
+        layers: ['editor-nodes', 'editor-segments'],
+      })[0];
+      const id = target?.properties.id as Id | undefined;
+      if (id) this.store.deleteElement(id);
+      return;
+    }
     const hit = this.map.queryRenderedFeatures(e.point, {
       layers: ['editor-nodes', 'editor-segments'],
     })[0];
@@ -415,15 +499,20 @@ export class EditorController {
       this.map.getCanvas().style.cursor = this.hover.snap ? 'pointer' : 'crosshair';
       this.renderDraft();
     } else {
+      const tool = this.store.tool;
       const layers =
-        this.store.tool === 'line' ? ['editor-nodes'] : ['editor-nodes', 'editor-segments'];
+        tool === 'line'
+          ? ['editor-nodes']
+          : tool === 'station' || tool === 'junction'
+            ? ['editor-segments']
+            : ['editor-nodes', 'editor-segments'];
       const hit = this.map.queryRenderedFeatures(e.point, { layers }).length > 0;
       this.map.getCanvas().style.cursor = hit ? 'pointer' : '';
     }
   }
 
   private onNodeDown(e: MapLayerMouseEvent): void {
-    if (this.store.tool !== 'select') return;
+    if (this.store.tool !== 'select' || this.store.readOnly) return;
     const id = e.features?.[0]?.properties.id as Id | undefined;
     if (!id) return;
     e.preventDefault();

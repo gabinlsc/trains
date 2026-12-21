@@ -560,3 +560,60 @@ teinte.
 
 **Conséquences.** Aucune incohérence possible entre le tableau de bord et
 les panneaux : tous lisent les mêmes calculs.
+
+## ADR-031 — Polices auto-hébergées par Fontsource
+
+**Contexte.** La nouvelle identité demande trois familles : Archivo (titres,
+chasse réduite), Inter (texte) et JetBrains Mono (chiffres). La politique de
+sécurité de production n'autorise que `font-src 'self'` : aucune feuille ni
+fichier de police ne peut venir d'un service tiers.
+
+**Décision.** Les polices sont des dépendances `@fontsource-variable/*`
+(licence OFL), importées dans `main.ts` et empaquetées par Vite avec le reste
+des ressources. Archivo est chargée par la feuille `wdth.css`, qui porte les
+axes de graisse et de chasse (`font-stretch`) ; Inter et JetBrains Mono par
+leur `index.css`. Les piles de repli système restent déclarées dans les
+variables `--font-display`, `--font-sans` et `--font-mono`.
+
+**Conséquences.** Aucune requête vers un domaine tiers à l'exécution. Le
+poids du paquet augmente de quelques centaines de ko de fichiers `woff2`,
+chargés à la demande par sous-ensemble Unicode (`unicode-range`) : seuls les
+alphabets utilisés sont téléchargés. Les anciens jetons de couleur restent
+définis comme alias des nouveaux.
+
+## ADR-032 — Session de jeu partagée par l'écran
+
+**Contexte.** `MapView.svelte` créait l'éditeur, le modèle de demande, les
+calques et la sauvegarde. Le bandeau et le panneau à onglets de l'écran de
+jeu doivent lire et modifier ces mêmes états sans passer par la carte.
+
+**Décision.** Une classe `GameSession` (`game/session.svelte.ts`) les
+regroupe, avec l'horloge de jeu (`GameClock`) et l'état de l'interface
+(onglet actif, panneau, objectifs). La page de la carte la crée au montage
+et la libère au démontage (`dispose` : sauvegarde écrite, worker de demande
+arrêté) ; `MapView` la reçoit en prop et ne garde que la carte MapLibre, son
+contrôleur et les effets qui les relient à la session.
+
+**Conséquences.** Un seul propriétaire pour les états de la partie, durée de
+vie liée à la page et non à la carte. L'horloge ne pilote que l'animation :
+en Mode libre elle n'influe sur aucun calcul. Les classes de la session
+restent testables sans composant Svelte.
+
+## ADR-033 — Contrôles d'accessibilité automatiques
+
+**Contexte.** Le contraste AA et la structure ARIA se dégradent sans bruit
+quand l'interface évolue (thème sombre, badges, boutons désactivés). Les
+revues visuelles ne les attrapent pas de façon fiable.
+
+**Décision.** `@axe-core/playwright` (devDependency de `apps/web`) analyse
+`/` et `/carte` dans les thèmes clair et sombre, ainsi que l'écran étroit
+volets ouverts ; le test échoue dès qu'une violation de niveau `serious` ou
+`critical` apparaît. Les règles ne sont jamais désactivées : on corrige les
+jetons (`--inverse-bg`, `--inverse-text` pour les fonds inversés) ou les
+composants. Pour l'adaptation aux petits écrans, les volets (panneau,
+objectifs) sont fermés d'emblée de 768 à 1279 px, décidé une fois au
+démarrage par `matchMedia`, et l'écran devient en lecture seule sous 768 px.
+
+**Conséquences.** Les régressions de contraste sont détectées en CI. Axe ne
+voit pas tout (ordre de focus, lecture au lecteur d'écran) : ces points
+restent à vérifier à la main.

@@ -27,12 +27,33 @@ export interface LineService {
 const DAYS_PER_YEAR = 365;
 
 /**
+ * Résultats par réseau puis par ligne : les réseaux et leurs lignes sont
+ * immuables, et le matériel (catalogue figé) ne dépend de rien d'autre ; une
+ * modification crée un nouveau réseau et vide donc le cache de fait.
+ */
+const cache = new WeakMap<Network, WeakMap<Line, LineService>>();
+
+/**
  * Exploitation d'une ligne : marches de chaque intervalle avec le matériel
  * choisi, horaire, parc nécessaire et coût d'exploitation. Une ligne dont un
  * intervalle n'est pas relié, ou dont le matériel ne passe pas partout,
  * n'a pas d'horaire.
  */
 export function analyseLine(network: Network, line: Line): LineService {
+  let byLine = cache.get(network);
+  if (!byLine) {
+    byLine = new WeakMap();
+    cache.set(network, byLine);
+  }
+  let service = byLine.get(line);
+  if (!service) {
+    service = computeService(network, line);
+    byLine.set(line, service);
+  }
+  return service;
+}
+
+function computeService(network: Network, line: Line): LineService {
   const route = lineRoute(network, line);
   const stock = rollingStockById(line.stock);
   const none: LineService = {

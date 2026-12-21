@@ -1,6 +1,6 @@
 import { fr, type Messages } from './fr.ts';
 
-/** Chemins pointés (« landing.status ») vers chaque chaîne du catalogue. */
+/** Chemins pointés (« landing.career.title ») vers chaque chaîne du catalogue. */
 type Paths<T, Prefix extends string = ''> = {
   [K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : Paths<T[K], `${Prefix}${K}.`>;
 }[keyof T & string];

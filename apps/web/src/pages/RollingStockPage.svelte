@@ -8,6 +8,7 @@
   import { formatMoney } from '../editor/money.ts';
   import { t } from '../i18n/index.ts';
   import { handleLinkClick, ROUTES } from '../lib/router.svelte.ts';
+  import Emblem from '../ui/Emblem.svelte';
   import ThemeToggle from '../lib/ThemeToggle.svelte';
 
   const num = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
@@ -51,7 +52,7 @@
 
 <header class="bar">
   <a class="brand" href={ROUTES.home} onclick={handleLinkClick}>
-    <span class="logo" aria-hidden="true"></span>
+    <Emblem />
     {t('app.name')}
   </a>
   <nav>
@@ -93,7 +94,7 @@
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-2) var(--space-4);
-    border-bottom: 1px solid var(--border);
+    border-bottom: var(--border-strong);
     background: var(--surface);
   }
 
@@ -102,15 +103,9 @@
     align-items: center;
     gap: var(--space-2);
     color: var(--text);
-    font-weight: 700;
+    font: 800 1rem var(--font-display);
+    font-stretch: 85%;
     text-decoration: none;
-  }
-
-  .logo {
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 50%;
-    background: var(--accent);
   }
 
   nav {
@@ -133,9 +128,16 @@
     color: var(--text-muted);
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-stretch: 85%;
+  }
+
   h2 {
     margin-top: var(--space-8);
-    font-size: 1.25rem;
+    font-size: 1.4rem;
   }
 
   .cards {
@@ -149,9 +151,10 @@
 
   .card {
     padding: var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-m);
+    border: var(--border-strong);
+    border-radius: var(--radius-l);
     background: var(--surface);
+    box-shadow: var(--shadow-block);
   }
 
   h3 {

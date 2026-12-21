@@ -249,27 +249,20 @@
 
 <style>
   .inspector {
-    position: absolute;
-    top: calc(var(--space-3) + 4.5rem);
-    right: calc(var(--space-3) + 3.5rem);
-    z-index: 2;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    width: min(17rem, calc(100% - 2 * var(--space-3) - 3.5rem));
-    max-height: calc(50% - 5rem);
-    overflow: auto;
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--border);
+    padding: var(--space-3);
+    border: var(--border-strong);
     border-radius: var(--radius-m);
     background: var(--surface);
-    box-shadow: 0 2px 12px rgb(0 0 0 / 0.12);
     font-size: 0.875rem;
   }
 
   h2 {
     margin: 0;
-    font-size: 1rem;
+    font: 800 1rem var(--font-display);
+    font-stretch: 85%;
   }
 
   .field {

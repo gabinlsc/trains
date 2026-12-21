@@ -31,7 +31,9 @@ describe('style du fond de carte', () => {
   });
 
   it('garde des fonds contrastés entre les deux thèmes', () => {
-    expect(flavorFor('light').earth).toBe('#f6f4ef');
+    expect(flavorFor('light').earth).toBe('#F3EEE3');
+    expect(flavorFor('light').water).toBe('#CFE3E8');
+    expect(flavorFor('dark').water).toBe('#0d2231');
     expect(flavorFor('dark').earth).toBe('#151a21');
     expect(flavorFor('light').landcover?.forest).toBeDefined();
   });

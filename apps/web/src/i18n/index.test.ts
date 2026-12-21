@@ -4,8 +4,8 @@ import { interpolate, setLocale, t, type MessageKey } from './index.ts';
 describe('t', () => {
   it('traduit une clé imbriquée', () => {
     setLocale('fr');
-    expect(t('landing.status')).toBe('Bientôt disponible');
-    expect(t('landing.features.build.title')).toBe('Infrastructure');
+    expect(t('landing.career.soon')).toBe('Bientôt');
+    expect(t('landing.career.title')).toBe('Carrière');
   });
 
   it('renvoie la clé si elle est inconnue', () => {

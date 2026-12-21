@@ -3,6 +3,7 @@ import type { LayerSpecification, SourceSpecification } from 'maplibre-gl';
 import type { MessageKey } from '../../i18n/index.ts';
 import { BASEMAP_SOURCE, type Theme } from '../style.ts';
 import { loadDataFile, tableToPoints, type Table } from './data.ts';
+import { bubbleLayers } from './demand-bubbles.ts';
 import {
   CONTOURS_LAYER,
   RELIEF_CONTOURS_SOURCE,
@@ -25,6 +26,8 @@ export interface OverlayDefinition {
   swatch: (theme: Theme) => string;
   /** Pastille en pointillés : la couleur n'est jamais seule porteuse d'information. */
   dashed?: boolean;
+  /** Source GeoJSON alimentée par l'application (`OverlayManager.setData`), sans fichier à charger. */
+  external?: boolean;
   /** Source GeoJSON propre au calque ; absente s'il repose sur le fond de carte. */
   load?: () => Promise<FeatureCollection>;
   /** Clé de donnée partagée : deux calques lisant le même fichier partagent la source. */
@@ -389,10 +392,19 @@ export const OVERLAYS: readonly OverlayDefinition[] = [
     ],
   },
   {
+    id: 'demand',
+    group: 'population',
+    label: 'layers.demand',
+    defaultVisible: true,
+    swatch: () => '#13897f',
+    external: true,
+    layers: bubbleLayers,
+  },
+  {
     id: 'communes',
     group: 'population',
     label: 'layers.communes',
-    defaultVisible: true,
+    defaultVisible: false,
     swatch: (t) => (t === 'dark' ? '#c9a227' : '#b08a12'),
     hidesBasemapLayers: ['places_locality', 'places_subplace'],
     load: async () =>

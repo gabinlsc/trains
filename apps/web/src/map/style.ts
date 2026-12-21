@@ -18,9 +18,9 @@ export const BASEMAP_ATTRIBUTION =
  * être ce qui se voit en premier.
  */
 const PAPER: Partial<Flavor> = {
-  background: '#efece4',
-  earth: '#f6f4ef',
-  water: '#b9d0df',
+  background: '#F3EEE3',
+  earth: '#F3EEE3',
+  water: '#CFE3E8',
   park_a: '#e2e8d4',
   park_b: '#d9e2c8',
   wood_a: '#dfe6d0',

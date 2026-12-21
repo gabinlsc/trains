@@ -22,14 +22,19 @@ async function drawLine(page: Page): Promise<void> {
 
 test('la partie est sauvegardée dans le navigateur et survit au rechargement', async ({ page }) => {
   await openMap(page);
+  await page.getByRole('tab', { name: 'Partie' }).click();
   const panel = page.getByRole('region', { name: 'Partie' });
   await panel.getByLabel('Nom de la partie').fill('Transversale');
   await panel.getByLabel('Nom de la partie').press('Enter');
   await drawLine(page);
+  // Le raccourci d'outil a rouvert l'onglet Construire : retour à l'onglet Partie.
+  await page.getByRole('tab', { name: 'Partie' }).click();
   await expect(panel.getByText('Enregistré dans ce navigateur')).toBeVisible();
   await page.reload();
   await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible();
+  await page.getByRole('tab', { name: 'Partie' }).click();
   await expect(panel.getByLabel('Nom de la partie')).toHaveValue('Transversale');
+  await page.getByRole('tab', { name: 'Construire' }).click();
   await expect(page.getByRole('button', { name: 'Supprimer la sélection (Suppr)' })).toBeDisabled();
   // Le réseau restauré se sélectionne : la touche Suppr devient active.
   await page.keyboard.press('v');
@@ -44,6 +49,7 @@ test('la partie est sauvegardée dans le navigateur et survit au rechargement', 
 test('exporter puis réimporter une sauvegarde, et exporter en GeoJSON', async ({ page }) => {
   await openMap(page);
   await drawLine(page);
+  await page.getByRole('tab', { name: 'Partie' }).click();
   const panel = page.getByRole('region', { name: 'Partie' });
 
   const [saveDownload] = await Promise.all([
@@ -66,10 +72,15 @@ test('exporter puis réimporter une sauvegarde, et exporter en GeoJSON', async (
   };
   expect(geo.features).toHaveLength(3);
 
-  page.once('dialog', (dialog) => {
-    void dialog.accept();
-  });
+  // La remise à zéro demande confirmation : annuler la conserve, confirmer l'efface.
   await panel.getByRole('button', { name: 'Nouvelle partie' }).click();
+  await page
+    .getByRole('dialog', { name: 'Nouvelle partie' })
+    .getByRole('button', { name: 'Annuler' })
+    .click();
+  await expect(page.getByRole('button', { name: 'Annuler (Ctrl+Z)' })).toBeEnabled();
+  await panel.getByRole('button', { name: 'Nouvelle partie' }).click();
+  await page.getByRole('button', { name: 'Effacer et recommencer' }).click();
   await expect(page.getByRole('button', { name: 'Annuler (Ctrl+Z)' })).toBeDisabled();
 
   const chooser = page.waitForEvent('filechooser');
