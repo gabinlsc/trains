@@ -1,6 +1,10 @@
 # Carrière classée — design
 
-Date : 21 décembre 2026 · Statut : à valider
+Date : 21 décembre 2026 · Statut : à valider (révisé : horloge continue)
+
+Se construit sur la refonte de l'interface
+(`2026-12-21-refonte-interface-design.md`) ; maquettes :
+https://claude.ai/artifact/GmbGLqFHQfSEczzMXcwNqr (bilan annuel, classement).
 
 ## 1. Intention
 
@@ -58,24 +62,24 @@ Mode libre.
 30 années de jeu (2030 à 2059). Une seule partie en cours par profil ; en
 recommencer une abandonne la précédente (non classée).
 
-**Une année = un tour.**
+**Le temps tourne.** Une horloge de jeu avance en continu (pause, ×1, ×4,
+×16 ; à ×1 un jour de jeu dure une seconde). Le bandeau de l'écran de jeu
+(refonte) ajoute à ses tuiles la **trésorerie**, la **dette** et la **valeur
+créée**. Le joueur dessine d'abord un **plan** (pointillés bleus, coût et
+durée affichés dans l'onglet Construire), puis « Lancer les travaux » (C).
+Sur la carte, un tronçon est **en plan**, **en travaux** (pointillés avec
+l'année de mise en service) ou **en service** (trait plein). Les trains
+roulent sur ce qui est en service.
 
-```
-┌ 2034 ─ Trésorerie 640 M€ ─ Dette 1,2 Md€ / 4 Md€ ─ Engagé cette année 310 M€ ┐
-│ [Emprunter] [Rembourser]                    Prévision 2034 : +85 M€        │
-│                                                     [ Année suivante ▸ ]   │
-└────────────────────────────────────────────────────────────────────────────┘
-```
+**Tout se joue au 1ᵉʳ du mois.** Les travaux lancés, les lignes ouvertes ou
+modifiées et les changements de prix prennent effet au 1ᵉʳ du mois suivant
+(l'interface l'indique : « ouverture le 1ᵉʳ avril »). Annuler et rétablir
+ne remontent pas avant ce qui a déjà été envoyé au serveur.
 
-Pendant l'année, le joueur utilise l'éditeur actuel : tracer, placer des
-gares, créer et régler des lignes. Sur la carte, un tronçon est **en
-projet** (tracé cette année), **en travaux** (pointillés, avec l'année de
-mise en service) ou **en service** (trait plein). Annuler et rétablir ne
-remontent pas avant le début de l'année en cours.
-
-**« Année suivante »** (avec confirmation) envoie l'année au serveur, qui
-renvoie le **bilan de l'année** : mises en service, recettes, exploitation,
-entretien, intérêts, investissements, résultat, trésorerie et dette.
+**31 décembre** : le jeu se met en pause et affiche le **bilan de l'année**
+(maquette 3), validé par le serveur : compte de l'année, mises en service,
+objectifs atteints, records, rang provisoire. « Continuer » relance
+l'horloge.
 
 **Fin de partie** après 2059, ou à la faillite : bilan final, valeur créée,
 rang du mois et de tous les temps, image et lien à partager.
@@ -89,10 +93,10 @@ longueur du réseau, voyageurs par jour ; sa propre ligne mise en évidence.
 Toutes les valeurs numériques vivent dans **un seul fichier de constantes**
 du paquet de jeu, commentées, pour pouvoir les régler.
 
-**Chantiers.** Tout ce qui est construit pendant l'année (tronçons, gares,
-bifurcations) passe **en travaux** au « Année suivante ». Durée : 1 an,
+**Chantiers.** Tout ce qui est lancé (tronçons, gares, bifurcations) passe
+**en travaux** au 1ᵉʳ du mois suivant. Durée : 1 an,
 plus 1 an par tranche de 1 Md€ de coût, au plus 6 ans (à caler). Le coût
-est payé en parts égales chaque année de travaux. Le coût est **complet**,
+est payé en mensualités égales pendant les travaux. Le coût est **complet**,
 ouvrages d'art compris (profil en long calculé par le serveur) : c'est
 nécessaire pour qu'un tunnel sous les Alpes ne soit pas gratuit, alors que
 le tableau de bord actuel les exclut.
@@ -107,22 +111,27 @@ nouveau. Démolir ne rapporte rien.
 (plus les rames à acheter) dépasse la trésorerie plus la capacité
 d'emprunt restante ; le bandeau le dit avant l'envoi.
 
-**Lignes.** Créées et modifiées librement. Une ligne ne circule que si tout
+**Lignes.** Créées et modifiées librement, effet au 1ᵉʳ du mois suivant. Une ligne ne circule que si tout
 son itinéraire est en service. Les rames sont achetées (prix du catalogue) à
 l'ouverture ou quand la cadence augmente ; les rames en trop sont revendues
 à leur valeur comptable.
+
+**Prix du billet** (onglet Finances) : prise en charge + prix au
+kilomètre, réglables, avec leur courbe ; ils entrent dans le coût
+généralisé du modèle de demande (plus cher : plus de recette par voyageur,
+moins de voyageurs) et remplacent les recettes fixes par famille de matériel.
 
 **Demande.** Le modèle actuel (rabattement, gravitaire, logit, affectation)
 avec deux ajouts : **montée en charge** de chaque ligne (50 % de sa
 fréquentation l'année d'ouverture, 75 % la suivante, 100 % ensuite) et
 **croissance** de la demande de 1 % par an.
 
-**Compte de l'année.** Recettes − exploitation − entretien − intérêts =
+**Compte du mois** (le bilan annuel en est la somme). Recettes − exploitation − entretien − intérêts =
 résultat d'exploitation ; trésorerie += résultat − annuités de travaux −
 achats de rames + reventes.
 
 **Emprunt.** Plafond 4 Md€, taux 3,5 % par an, emprunt et remboursement
-libres. Si la trésorerie est négative en fin d'année, le manque est emprunté
+libres. Si la trésorerie est négative en fin de mois, le manque est emprunté
 d'office. Si le plafond ne suffit pas : **faillite**, la partie s'arrête et
 son score compte tel quel.
 
@@ -142,12 +151,15 @@ rien finit par peser.
 
 ## 5. Approches considérées
 
-1. **Serveur qui fait foi, année par année** *(retenue)*. À chaque « Année
-   suivante », le client envoie l'état complet du réseau voulu ; le serveur
-   le compare à l'état enregistré, vérifie les règles, calcule l'année et
-   l'enregistre. Pas de triche possible, un seul calcul d'année par
-   requête, partie reprenable sur n'importe quel appareil. Coût : sortir du
-   front le calcul des lignes et de la demande pour le partager.
+1. **Serveur qui fait foi, au mois** *(retenue)*. Quand le joueur change
+   quelque chose (et au 31 décembre), le client envoie le réseau voulu et le
+   mois où il prend effet, qui ne peut pas être antérieur au dernier mois
+   traité par le serveur. Le serveur calcule les mois écoulés avec l'état
+   enregistré, vérifie les règles, applique les changements et enregistre.
+   Comme le jeu est déterministe et sans hasard, toute suite d'envois
+   respectant ces règles est une partie légitime : rien à truquer. La demande
+   n'est recalculée que pour les mois où le réseau a changé. Coût : sortir
+   du front le calcul des lignes et de la demande pour le partager.
 2. **Le client calcule, le serveur rejoue tout à la fin.** Permet de jouer
    hors ligne, mais une incohérence n'apparaît qu'au bout de 30 ans de jeu,
    le rejeu coûte 30 calculs de demande, et la partie ne vit que dans un
@@ -170,8 +182,8 @@ comme le moteur) :
   Zod ;
 - `diffNetwork(précédent, voulu)` : nouveaux éléments, mises à niveau,
   démolitions, lignes ;
-- `advanceYear(état, réseauVoulu, contexte) → { état, bilan }` : la règle
-  d'une année, sans entrée/sortie ; `contexte` fournit communes, coûts des
+- `advanceMonths(état, jusquAuMois, changements, contexte) → { état,
+  comptes }` : la règle des mois écoulés, sans entrée/sortie ; `contexte` fournit communes, coûts des
   ouvrages et profil en long ;
 - `score(état)` et les constantes.
 
@@ -187,9 +199,10 @@ comme le moteur) :
   `en_cours|terminee|faillite|abandonnee`, année, état JSON, réseau JSON,
   score, version des données) et `career_years` (partie, année, bilan JSON).
 - Routes : `GET /api/me` ; `POST /api/careers` (nouvelle partie) ;
-  `GET /api/careers/current` ; `POST /api/careers/:id/years` (réseau voulu +
-  année attendue, 409 si l'année ne correspond pas : deux onglets ou double
-  clic) ; `POST /api/careers/:id/loan` ; `GET /api/leaderboard?period=month|all`.
+  `GET /api/careers/current` ; `POST /api/careers/:id/changes` (réseau
+  voulu, prix, mois d'effet et numéro du dernier envoi connu, 409 s'il ne
+  correspond pas : deux onglets ou double clic) ;
+  `GET /api/careers/:id/years/:year` (bilan) ; `POST /api/careers/:id/loan` ; `GET /api/leaderboard?period=month|all`.
 - Limites : taille du corps (de l'ordre de 2 Mo), nombre d'éléments du
   réseau, débit par profil.
 - Mois d'une partie = mois de sa fin, heure de Paris. À score égal, la
@@ -228,6 +241,7 @@ Fastify, Kysely + SQLite, MapLibre : pas de nouvelle brique sans ADR.
 ## 8. Laissé au constructeur
 
 - Les valeurs exactes des constantes, tant que les tests de calage passent.
+- Le rythme des envois (regroupement des changements proches).
 - La mise en page du bandeau, du bilan annuel, de l'écran final et du
   classement, dans le style actuel.
 - Le découpage en PR (suggestion : paquet `game` et déménagement ; règles
@@ -237,6 +251,8 @@ Fastify, Kysely + SQLite, MapLibre : pas de nouvelle brique sans ADR.
 ## 9. Choix faits sans validation explicite
 
 - Parties rejouables de 30 ans plutôt que réseau persistant.
+- Horloge continue, changements effectifs au 1ᵉʳ du mois suivant.
+- Prix du billet réglable dans ce lot.
 - 2 Md€ de départ, emprunt plafonné à 4 Md€ à 3,5 %, faillite = fin.
 - Score = valeur créée (actifs à leur valeur comptable).
 - Profil glsc.fr obligatoire pour la carrière, Mode libre ouvert à tous.
