@@ -80,6 +80,8 @@ export interface Catchment {
   population: number;
   /** Temps d'accès moyen pondéré par la population (min). */
   accessMin: number;
+  /** Nombre de communes habitées rabattues sur la gare. */
+  communes: number;
 }
 
 /** Gare de rabattement de chaque zone (même ordre que `zones`), null au-delà du rayon. */
@@ -123,22 +125,24 @@ function catchmentsOf(
   stations: readonly DemandStation[],
   assigned: readonly (string | null)[],
 ): Map<string, Catchment> {
-  const sums = new Map<string, { population: number; weightedMin: number }>();
-  for (const s of stations) sums.set(s.id, { population: 0, weightedMin: 0 });
+  const sums = new Map<string, { population: number; weightedMin: number; communes: number }>();
+  for (const s of stations) sums.set(s.id, { population: 0, weightedMin: 0, communes: 0 });
   const position = new Map(stations.map((s) => [s.id, s.position]));
   zones.forEach((zone, index) => {
     const id = assigned[index];
     if (zone.population <= 0 || id === null || id === undefined) return;
-    const sum = sums.get(id) as { population: number; weightedMin: number };
+    const sum = sums.get(id) as { population: number; weightedMin: number; communes: number };
     const distance = haversineDistance(zone.position, position.get(id) as LngLat);
     const minutes = ACCESS_FIXED_MIN + (distance / 1000 / ACCESS_SPEED_KMH) * 60;
     sum.population += zone.population;
+    sum.communes++;
     sum.weightedMin += zone.population * minutes;
   });
   const result = new Map<string, Catchment>();
   for (const [id, sum] of sums) {
     result.set(id, {
       population: sum.population,
+      communes: sum.communes,
       accessMin: sum.population > 0 ? sum.weightedMin / sum.population : ACCESS_FIXED_MIN,
     });
   }

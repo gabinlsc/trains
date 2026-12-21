@@ -32,9 +32,9 @@ const demand = (boardings: Record<string, number>): DemandResult =>
   ({
     boardings,
     catchments: {
-      n_aaaaaa: { population: 1000, accessMin: 12 },
-      n_bbbbbb: { population: 5000, accessMin: 9 },
-      n_cccccc: { population: 300, accessMin: 20 },
+      n_aaaaaa: { population: 1000, accessMin: 12, communes: 3 },
+      n_bbbbbb: { population: 5000, accessMin: 9, communes: 7 },
+      n_cccccc: { population: 300, accessMin: 20, communes: 1 },
     },
   }) as unknown as DemandResult;
 
@@ -46,7 +46,7 @@ describe('stationRows', () => {
       'boardings',
     );
     expect(rows.map((r) => r.name)).toEqual(['Albi', 'Meaux', 'Zola']);
-    expect(rows[0]).toMatchObject({ boardings: 80, population: 5000, accessMin: 9 });
+    expect(rows[0]).toMatchObject({ boardings: 80, population: 5000, accessMin: 9, communes: 7 });
   });
 
   it('trie par nombre de lignes décroissant puis par nom', () => {
@@ -67,7 +67,12 @@ describe('stationRows', () => {
   it('sans demande, les valeurs sont nulles et le tri par montées retombe sur le nom', () => {
     const rows = stationRows(base(), null, 'boardings');
     expect(rows.map((r) => r.name)).toEqual(['Albi', 'Meaux', 'Zola']);
-    expect(rows[0]).toMatchObject({ boardings: null, population: null, accessMin: null });
+    expect(rows[0]).toMatchObject({
+      boardings: null,
+      population: null,
+      accessMin: null,
+      communes: null,
+    });
   });
 
   it('exclut les bifurcations et points de passage', () => {

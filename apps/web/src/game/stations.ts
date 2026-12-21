@@ -13,6 +13,8 @@ export interface StationRow {
   boardings: number | null;
   /** Population rabattue sur la gare ; null sans demande. */
   population: number | null;
+  /** Communes du bassin ; null sans demande. */
+  communes: number | null;
   /** Temps d'accès moyen (min) ; null sans demande. */
   accessMin: number | null;
 }
@@ -39,6 +41,7 @@ export function stationRows(
           .sort(collator.compare),
         boardings: demand ? (demand.boardings[node.id] ?? 0) : null,
         population: catchment ? catchment.population : null,
+        communes: catchment ? catchment.communes : null,
         accessMin: catchment ? catchment.accessMin : null,
       };
     });

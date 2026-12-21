@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { assignZones } from '@trains/engine';
-  import { demandInputs } from '../../demand/inputs.ts';
   import { t } from '../../i18n/index.ts';
   import DataTable from '../../ui/DataTable.svelte';
   import type { GameSession } from '../session.svelte.ts';
@@ -47,15 +45,6 @@
     return rows.find((row) => row.id === id) ?? null;
   });
 
-  /** Communes rattachées à la gare, d'après les communes chargées par la demande. */
-  const communes = $derived.by((): number | null => {
-    const id = selected?.id;
-    const zones = session.demand.zones;
-    if (!id || !demand || zones.length === 0) return null;
-    return assignZones(zones, demandInputs(store.network).stations).filter((zone) => zone === id)
-      .length;
-  });
-
   function pick(row: StationRow): void {
     store.select(row.id);
     const node = store.network.nodes[row.id];
@@ -87,7 +76,9 @@
         {#if available}
           <dt>{t('stations.catchment')}</dt>
           <dd>
-            {communes === null ? '–' : t('stations.communes', { count: count.format(communes) })}
+            {selected.communes === null
+              ? '–'
+              : t('stations.communes', { count: count.format(selected.communes) })}
           </dd>
           <dt>{t('stations.population')}</dt>
           <dd>{figure(selected.population)}</dd>

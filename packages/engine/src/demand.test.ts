@@ -57,6 +57,13 @@ describe('rabattement', () => {
     expect(area.get('lyon')?.population).toBe(1_660_000);
     expect(catchments(ZONES, [{ id: 'x', position: [0, 0] }]).get('x')?.population).toBe(0);
   });
+
+  it('compte les communes du bassin, sans celles sans habitant', () => {
+    const area = catchments([...ZONES, { population: 0, position: PARIS }], STATIONS);
+    expect(area.get('paris')?.communes).toBe(2);
+    expect(area.get('lyon')?.communes).toBe(1);
+    expect(catchments(ZONES, [{ id: 'x', position: [0, 0] }]).get('x')?.communes).toBe(0);
+  });
 });
 
 describe('partage modal', () => {
