@@ -2,7 +2,7 @@
 
 Date : 21 décembre 2026 · Statut : à valider
 
-Maquettes validées : https://claude.ai/artifact/GmbGLqFHQfSEczzMXcwNqr
+Maquettes validées : l’artefact privé « Rails de France — maquettes »
 (page privée : accueil, écran de jeu à onglets, bilan annuel, classement).
 
 ## 1. Intention
@@ -53,7 +53,7 @@ interface.
 
 ## 3. Approches considérées
 
-1. **Refonte dans l'app Svelte existante** *(retenue)* : nouveau système de
+1. **Refonte dans l'app Svelte existante** _(retenue)_ : nouveau système de
    design (jetons + composants), nouvel écran « coquille », puis
    déménagement des panneaux actuels dans les onglets, un par un. Le
    contrôleur de l'éditeur, la carte MapLibre, le stockage et les tests
@@ -97,22 +97,22 @@ emblème. Le statut « Bientôt disponible » disparaît.
   train / voiture » de tout le réseau, puis tuiles : coût du réseau, solde
   annuel, voyageurs par jour, CO₂ évité.
 - **Panneau à onglets** (gauche, repliable) :
-  - *Construire* : outils Voie (1), Gare (2), Bifurcation (3), Ligne (L),
+  - _Construire_ : outils Voie (1), Gare (2), Bifurcation (3), Ligne (L),
     Sélection (S), Démolir (D) ; réglages de la voie (vitesse, voies,
     électrification, signalisation, écartement) ; inspecteur de l'élément
     sélectionné avec son coût et un bouton « Profil en long ».
-  - *Lignes* : liste (indice coloré, nom, cadence, voyageurs, résultat),
+  - _Lignes_ : liste (indice coloré, nom, cadence, voyageurs, résultat),
     « Nouvelle ligne », fiche d'une ligne (schéma des arrêts, cadence,
     amplitude, matériel avec accès au catalogue, temps de parcours, horaire,
     rames, remplissage, recettes et coûts).
-  - *Gares* : liste triable (montées, lignes), fiche d'une gare (bassin,
+  - _Gares_ : liste triable (montées, lignes), fiche d'une gare (bassin,
     population rabattue, temps d'accès, lignes, montées).
-  - *Finances* : compte annuel du réseau (recettes, exploitation, entretien,
+  - _Finances_ : compte annuel du réseau (recettes, exploitation, entretien,
     solde), investissement détaillé par poste.
-  - *Statistiques* : voyageurs par jour, voyageurs-km, CO₂ évité, matrice
+  - _Statistiques_ : voyageurs par jour, voyageurs-km, CO₂ évité, matrice
     des temps, principales relations avec leur part du train, carte de
     chaleur des montées (calque).
-  - *Partie* : nom, sauvegarde automatique, import et export JSON et
+  - _Partie_ : nom, sauvegarde automatique, import et export JSON et
     GeoJSON, nouvelle partie.
 - **Objectifs** (droite, repliable) : le tutoriel en liste de tâches
   (tracer 5 km de voie, poser deux gares, créer une ligne, régler sa

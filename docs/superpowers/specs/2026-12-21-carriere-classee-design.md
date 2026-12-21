@@ -4,7 +4,7 @@ Date : 21 décembre 2026 · Statut : à valider (révisé : horloge continue)
 
 Se construit sur la refonte de l'interface
 (`2026-12-21-refonte-interface-design.md`) ; maquettes :
-https://claude.ai/artifact/GmbGLqFHQfSEczzMXcwNqr (bilan annuel, classement).
+l’artefact privé « Rails de France — maquettes » (bilan annuel, classement).
 
 ## 1. Intention
 
@@ -151,7 +151,7 @@ rien finit par peser.
 
 ## 5. Approches considérées
 
-1. **Serveur qui fait foi, au mois** *(retenue)*. Quand le joueur change
+1. **Serveur qui fait foi, au mois** _(retenue)_. Quand le joueur change
    quelque chose (et au 31 décembre), le client envoie le réseau voulu et le
    mois où il prend effet, qui ne peut pas être antérieur au dernier mois
    traité par le serveur. Le serveur calcule les mois écoulés avec l'état
@@ -183,7 +183,7 @@ comme le moteur) :
 - `diffNetwork(précédent, voulu)` : nouveaux éléments, mises à niveau,
   démolitions, lignes ;
 - `advanceMonths(état, jusquAuMois, changements, contexte) → { état,
-  comptes }` : la règle des mois écoulés, sans entrée/sortie ; `contexte` fournit communes, coûts des
+comptes }` : la règle des mois écoulés, sans entrée/sortie ; `contexte` fournit communes, coûts des
   ouvrages et profil en long ;
 - `score(état)` et les constantes.
 
