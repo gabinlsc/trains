@@ -7,6 +7,10 @@
   import Hud from './Hud.svelte';
   import Goals from './Goals.svelte';
   import SidePanel from './SidePanel.svelte';
+  import Toaster from '../ui/Toaster.svelte';
+  import { toasts } from '../ui/toasts.svelte.ts';
+  import type { SaveStatus } from '../storage/persistence.svelte.ts';
+  import { saveNotice } from './notices.ts';
   import type { GameSession } from './session.svelte.ts';
 
   let { session }: { session: GameSession } = $props();
@@ -24,6 +28,37 @@
   // Sous 768 px, consultation seule : le réseau ne se modifie plus.
   $effect(() => {
     session.editor.readOnly = session.small;
+  });
+
+  // Un refus d'édition s'affiche en notification, quel que soit l'onglet ou l'état du panneau.
+  let lastErrorSeq = 0;
+  $effect(() => {
+    const seq = session.editor.errorSeq;
+    const message = session.editor.error;
+    if (seq === lastErrorSeq) return;
+    lastErrorSeq = seq;
+    if (message) toasts.push(message, 'error', 8000);
+  });
+
+  // Erreur de sauvegarde ou stockage indisponible : une notification par transition.
+  let lastSave: SaveStatus = 'idle';
+  $effect(() => {
+    const status = session.persistence.status;
+    const notice = saveNotice(lastSave, status);
+    lastSave = status;
+    if (notice) toasts.push(t(`game.status.${notice}`), 'error', 8000);
+  });
+
+  // Une sélection faite sur la carte doit se voir : l'inspecteur est dans l'onglet Construire.
+  let lastSelection = '';
+  $effect(() => {
+    const key = [...session.editor.selection].join(',');
+    if (key === lastSelection) return;
+    lastSelection = key;
+    if (!key) return;
+    untrack(() => {
+      if (!session.small) session.revealEditor();
+    });
   });
 
   // Instantané du réseau : suit chaque modification, sauf pendant un glisser.
@@ -56,6 +91,7 @@
 </script>
 
 <div class="screen">
+  <Toaster />
   <Hud {session} />
   <div class="body" class:narrow={session.narrow} class:small={session.small}>
     {#if !session.narrow || session.panelOpen}

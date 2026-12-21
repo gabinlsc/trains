@@ -51,4 +51,20 @@ describe('session de jeu', () => {
     expect(session.visitedTabs.has('game')).toBe(false);
     session.dispose();
   });
+
+  it('montre l’éditeur : onglet Construire (ou Gares) et panneau déplié', () => {
+    const session = new GameSession();
+    session.openTab('stats');
+    session.panelOpen = false;
+    session.revealEditor();
+    expect(session.tab).toBe('build');
+    expect(session.panelOpen).toBe(true);
+
+    session.openTab('stations');
+    session.panelOpen = false;
+    session.revealEditor();
+    expect(session.tab).toBe('stations');
+    expect(session.panelOpen).toBe(true);
+    session.dispose();
+  });
 });

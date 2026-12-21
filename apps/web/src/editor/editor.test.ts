@@ -238,6 +238,17 @@ describe('état de l’éditeur', () => {
     expect(store.activeLine).toBeNull();
   });
 
+  it('compte chaque refus, même identique à celui d’avant', () => {
+    const store = new EditorStore(network());
+    store.setTool('line');
+    expect(store.errorSeq).toBe(0);
+    store.addStop('n_aaaaaa');
+    store.addStop('n_aaaaaa');
+    expect(store.errorSeq).toBe(2);
+    store.finishLine();
+    expect(store.errorSeq).toBe(3);
+  });
+
   it('refuse un arrêt hors gare et retire le dernier arrêt saisi', () => {
     const store = new EditorStore(network());
     store.setTool('line');

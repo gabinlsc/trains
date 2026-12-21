@@ -104,9 +104,6 @@
   </div>
 
   {#if session.panelOpen}
-    {#if editor.error}
-      <p class="error" role="alert">{editor.error}</p>
-    {/if}
     <div class="body">
       <Tabs label={t('panel.tabs')} {items} bind:selected={selected.get, selected.set}>
         {#snippet panel(id)}
@@ -194,12 +191,6 @@
   }
   .flipped {
     transform: scaleX(-1);
-  }
-  .error {
-    margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border-left: 4px solid var(--signal);
-    font-size: 0.875rem;
   }
   .body {
     flex: 1;

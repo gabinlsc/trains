@@ -100,8 +100,11 @@
         editor.redo();
         break;
       case 'tool':
-        controller?.cancel();
+        // Le brouillon n'est abandonné que si l'outil change (T en plein tracé le garde).
+        if (action.tool !== editor.tool) controller?.cancel();
         editor.setTool(action.tool);
+        // La palette d'outils et l'inspecteur sont dans l'onglet Construire.
+        session.revealEditor();
         break;
       case 'tab':
         session.openTab(action.tab);

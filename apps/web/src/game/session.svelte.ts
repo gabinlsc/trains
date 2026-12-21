@@ -74,6 +74,14 @@ export class GameSession {
     this.panelOpen = true;
   }
 
+  /**
+   * Rend visible ce qu'affichent la palette d'outils et l'inspecteur : l'onglet
+   * Construire, sauf si l'onglet Gares (qui détaille ses gares) est déjà ouvert.
+   */
+  revealEditor(): void {
+    this.openTab(this.tab === 'stations' ? 'stations' : 'build');
+  }
+
   /** Branche (ou débranche, avec null) le centrage de la carte. */
   registerFocus(flyTo: ((position: Position) => void) | null): void {
     this.flyTo = flyTo;

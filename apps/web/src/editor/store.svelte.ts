@@ -69,6 +69,8 @@ export class EditorStore {
   spec = $state<TrackSpec>({ ...DEFAULT_TRACK_SPEC });
   /** Dernier refus d'une opération (message affiché à l'utilisateur). */
   error = $state<string | null>(null);
+  /** Nombre de refus depuis le début : distingue deux refus identiques consécutifs. */
+  errorSeq = $state(0);
   /** Gares cliquées pour la ligne en cours de création. */
   lineDraft = $state<Id[]>([]);
   /** Ligne ouverte dans le panneau des lignes. */
@@ -103,6 +105,11 @@ export class EditorStore {
     this.lineDraft = this.lineDraft.filter((id) => this.network.nodes[id]?.kind === 'station');
   }
 
+  private fail(message: string): void {
+    this.error = message;
+    this.errorSeq++;
+  }
+
   /** Exécute une opération ; un refus (NetworkError) devient un message, pas une exception. */
   execute(label: string, apply: (network: Network) => Network, mergeKey?: string): boolean {
     if (this.readOnly) return false;
@@ -113,7 +120,7 @@ export class EditorStore {
       return true;
     } catch (error) {
       if (!(error instanceof NetworkError)) throw error;
-      this.error = error.message;
+      this.fail(error.message);
       return false;
     }
   }
@@ -319,7 +326,7 @@ export class EditorStore {
   addStop(id: Id): void {
     const node = this.network.nodes[id];
     if (node?.kind !== 'station') {
-      this.error = 'une ligne ne s’arrête qu’en gare';
+      this.fail('une ligne ne s’arrête qu’en gare');
       return;
     }
     this.error = null;
@@ -334,7 +341,7 @@ export class EditorStore {
   finishLine(): Id | null {
     const stops = [...this.lineDraft];
     if (stops.length < 2) {
-      this.error = 'une ligne dessert au moins deux gares';
+      this.fail('une ligne dessert au moins deux gares');
       return null;
     }
     const count = Object.keys(this.network.lines).length;
