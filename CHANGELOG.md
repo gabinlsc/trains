@@ -17,8 +17,9 @@ nouvelle identité « grandes gares », sur le mode libre.
 - Identité « grandes gares » : jetons de couleur clairs et sombres (encre,
   papier, jaune signal), polices Archivo, Inter et JetBrains Mono
   auto-hébergées (ADR-031), composants d'interface (onglets, tuiles,
-  tableaux triables, boîtes de dialogue, infobulles, notifications) et
-  graphiques SVG accessibles.
+  tableaux triables, boîtes de dialogue, infobulles, notifications des
+  erreurs de sauvegarde et des refus d'édition) et graphiques SVG
+  accessibles.
 - Écran de jeu : bandeau (indicateurs, horloge, vitesse, pause, thème),
   panneau latéral à onglets Construire, Lignes, Gares, Finances,
   Statistiques et Partie, repliable ; session de jeu partagée par l'écran
@@ -26,12 +27,13 @@ nouvelle identité « grandes gares », sur le mode libre.
 - Outils Gare, Bifurcation et Démolir ; raccourcis 1, 2, 3, S, D et ?, avec
   une aide des raccourcis (touche ?) ; raccourcis inactifs pendant la
   saisie d'un champ ou sous une boîte de dialogue.
-- Onglet Gares (tableau triable, part du train par commune), onglet
-  Finances (coûts, recettes, solde) et onglet Statistiques.
+- Onglet Gares (tableau triable), onglet Finances (coûts, recettes, solde)
+  et onglet Statistiques.
 - Bulles de demande sur la carte et barre de calques à puces.
 - Trains animés selon l'horaire des lignes, à 10 mises à jour par seconde au
-  plus, immobiles en pause, onglet masqué ou avec
-  `prefers-reduced-motion: reduce`.
+  plus, immobiles en pause ou onglet masqué ; avec
+  `prefers-reduced-motion: reduce`, sans animation, rafraîchis toutes les
+  5 secondes.
 - Objectifs et tutoriel d'accueil.
 - Moteur : part du train par commune et position des trains à une heure
   donnée.
