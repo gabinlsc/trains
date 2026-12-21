@@ -3,6 +3,7 @@ import {
   maintenanceCost,
   networkCost,
   polylineLength,
+  type CostBreakdown,
   type DemandResult,
 } from '@trains/engine';
 import { rollingStockById, type Network } from '@trains/shared';
@@ -30,16 +31,20 @@ export interface NetworkKpis {
   co2AvoidedT: number | null;
 }
 
+/** Investissement en infrastructure du réseau, ventilé par poste (M€). */
+export function networkCapex(network: Network): CostBreakdown {
+  const lengths = new Map<string, number>();
+  for (const segment of Object.values(network.segments))
+    lengths.set(segment.id, polylineLength(smoothedPath(network, segment)));
+  return networkCost(network, (id) => ({ lengthM: lengths.get(id) ?? 0 }));
+}
+
 /** Indicateurs du réseau : infrastructure, exploitation, fréquentation, climat. */
 export function networkKpis(network: Network, demand: DemandResult | null): NetworkKpis {
-  const lengths = new Map<string, number>();
   let trackM = 0;
-  for (const segment of Object.values(network.segments)) {
-    const length = polylineLength(smoothedPath(network, segment));
-    lengths.set(segment.id, length);
-    trackM += length;
-  }
-  const capex = networkCost(network, (id) => ({ lengthM: lengths.get(id) ?? 0 }));
+  for (const segment of Object.values(network.segments))
+    trackM += polylineLength(smoothedPath(network, segment));
+  const capex = networkCapex(network);
   let fleet = 0;
   let fleetCostM = 0;
   let operatingM = 0;

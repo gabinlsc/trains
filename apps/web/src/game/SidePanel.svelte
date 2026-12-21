@@ -1,13 +1,14 @@
 <script lang="ts">
-  import Dashboard from '../demand/Dashboard.svelte';
   import { t } from '../i18n/index.ts';
   import { icons, type IconName } from '../ui/icons.ts';
   import Tabs from '../ui/Tabs.svelte';
   import type { GameSession, PanelTab } from './session.svelte.ts';
   import BuildTab from './tabs/BuildTab.svelte';
+  import FinanceTab from './tabs/FinanceTab.svelte';
   import GameTab from './tabs/GameTab.svelte';
   import LinesTab from './tabs/LinesTab.svelte';
   import StationsTab from './tabs/StationsTab.svelte';
+  import StatsTab from './tabs/StatsTab.svelte';
 
   let { session }: { session: GameSession } = $props();
   const editor = $derived(session.editor);
@@ -109,7 +110,7 @@
     <div class="body">
       <Tabs label={t('panel.tabs')} {items} bind:selected={selected.get, selected.set}>
         {#snippet panel(id)}
-          <div class="content" class:host={id !== 'build'}>
+          <div class="content">
             {#if id === 'build'}
               <BuildTab {session} />
             {:else if id === 'lines'}
@@ -117,18 +118,11 @@
             {:else if id === 'stations'}
               <StationsTab {session} />
             {:else if id === 'stats'}
-              <Dashboard
-                store={editor}
-                demand={session.demand}
-                bind:heat={session.heat}
-                onclose={() => {
-                  session.tab = 'build';
-                }}
-              />
+              <StatsTab {session} />
             {:else if id === 'game'}
               <GameTab {session} />
-            {:else}
-              <p class="soon">{t('panel.soon')}</p>
+            {:else if id === 'finance'}
+              <FinanceTab {session} />
             {/if}
           </div>
         {/snippet}
@@ -214,23 +208,5 @@
   }
   .content {
     padding: var(--space-3);
-  }
-  .soon {
-    margin: 0;
-    color: var(--text-muted);
-  }
-
-  /* Le tableau de bord, conçu en surimpression, se pose ici dans le flux. */
-  .host :global(.dashboard) {
-    position: static;
-    inset: auto;
-    width: auto;
-    max-width: none;
-    max-height: none;
-    transform: none;
-    border: 0;
-    box-shadow: none;
-    padding: 0;
-    overflow: visible;
   }
 </style>

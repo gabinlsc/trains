@@ -203,17 +203,15 @@ test('l’onglet Lignes d’une carte neuve explique comment créer une ligne', 
   await expect(panel.getByRole('button', { name: 'Nouvelle ligne (L)' })).toBeVisible();
 });
 
-test('le tableau de bord s’ouvre au clavier et présente les indicateurs', async ({ page }) => {
+test('les statistiques s’ouvrent au clavier et présentent les indicateurs', async ({ page }) => {
   await openMap(page);
   await drawLine(page);
   await page.keyboard.press('b');
-  const dashboard = page.getByRole('region', { name: 'Tableau de bord' });
-  await expect(dashboard.getByRole('heading', { name: 'Infrastructure' })).toBeVisible();
-  await expect(dashboard).toContainText(/Voies\s*[\d,]+ km/);
-  await expect(dashboard).toContainText('Investissement');
-  await dashboard.getByLabel('Carte de chaleur des montées en gare').check();
-  await dashboard.getByRole('button', { name: 'Fermer le tableau de bord' }).click();
-  await expect(dashboard).toHaveCount(0);
+  const stats = page.getByRole('region', { name: 'Statistiques' });
+  await expect(stats.getByRole('heading', { name: 'Voyageurs' })).toBeVisible();
+  await expect(stats).toContainText(/Réseau\s*[\d,]+ km/);
+  await stats.getByLabel('Carte de chaleur des montées en gare').check();
+  await expect(stats.getByLabel('Carte de chaleur des montées en gare')).toBeChecked();
 });
 
 test('taper dans le champ Nom ne change ni l’outil ni l’onglet', async ({ page }) => {
@@ -248,7 +246,7 @@ test('panneau replié, B ouvre l’onglet Statistiques', async ({ page }) => {
     'aria-selected',
     'true',
   );
-  await expect(page.getByRole('region', { name: 'Tableau de bord' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Statistiques' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Replier le panneau' })).toBeVisible();
 });
 
