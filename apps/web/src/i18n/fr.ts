@@ -78,6 +78,7 @@ export const fr = {
     trips: 'Voyageurs par jour',
     co2: 'CO₂ évité',
     unavailable: 'Demande indisponible',
+    notComputed: 'Pas encore de demande calculée',
     none: '—',
   },
   theme: {

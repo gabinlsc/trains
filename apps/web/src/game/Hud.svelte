@@ -25,7 +25,9 @@
   const railPercent = $derived(
     figures.railShare === null ? null : Math.round(figures.railShare * 100),
   );
-  const unavailable = t('hud.unavailable');
+  const hint = $derived(
+    demand.status === 'unavailable' ? t('hud.unavailable') : t('hud.notComputed'),
+  );
 
   const speeds: { value: Speed; label: string; aria: string }[] = [
     { value: 'pause', label: '❚❚', aria: t('hud.speedPause') },
@@ -55,7 +57,7 @@
     aria-valuemin={0}
     aria-valuemax={100}
     aria-valuenow={railPercent ?? undefined}
-    aria-valuetext={railPercent === null ? unavailable : undefined}
+    aria-valuetext={railPercent === null ? hint : undefined}
   >
     <div class="bar" aria-hidden="true">
       <span class="rail" style:width="{railPercent ?? 0}%"></span>
@@ -75,17 +77,17 @@
     <StatTile
       label={t('hud.balance')}
       value={value(figures.balance)}
-      hint={figures.balance === null ? unavailable : undefined}
+      hint={figures.balance === null ? hint : undefined}
     />
     <StatTile
       label={t('hud.trips')}
       value={value(figures.tripsPerDay)}
-      hint={figures.tripsPerDay === null ? unavailable : undefined}
+      hint={figures.tripsPerDay === null ? hint : undefined}
     />
     <StatTile
       label={t('hud.co2')}
       value={value(figures.co2)}
-      hint={figures.co2 === null ? unavailable : undefined}
+      hint={figures.co2 === null ? hint : undefined}
     />
   </div>
   <ThemeToggle />
