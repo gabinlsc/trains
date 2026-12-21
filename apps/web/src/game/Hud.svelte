@@ -3,6 +3,7 @@
   import { t } from '../i18n/index.ts';
   import { handleLinkClick, ROUTES } from '../lib/router.svelte.ts';
   import ThemeToggle from '../lib/ThemeToggle.svelte';
+  import Emblem from '../ui/Emblem.svelte';
   import Segmented from '../ui/Segmented.svelte';
   import StatTile from '../ui/StatTile.svelte';
   import type { Speed } from './clock.svelte.ts';
@@ -42,7 +43,7 @@
 
 <header class="hud">
   <a class="brand" href={ROUTES.home} onclick={handleLinkClick}>
-    <span class="logo" aria-hidden="true"></span>
+    <Emblem size={28} />
     <span class="name">{t('app.name')}</span>
   </a>
   <div class="clock figure">
@@ -112,13 +113,6 @@
     font: 800 1rem var(--font-display);
     font-stretch: 85%;
     text-decoration: none;
-  }
-  .logo {
-    width: 1.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: var(--signal-yellow);
-    border: var(--border-strong);
   }
   .clock {
     font: 700 1rem var(--font-mono);
