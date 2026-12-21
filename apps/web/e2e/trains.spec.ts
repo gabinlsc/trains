@@ -39,6 +39,13 @@ function saveWithLine(): string {
   return serializeSave(createSave('Trains', n));
 }
 
+/** Les positions ne sont publiées dans `data-trains` que si la page porte ce drapeau. */
+async function flagE2E(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    (window as unknown as { __E2E__: boolean }).__E2E__ = true;
+  });
+}
+
 async function importLine(page: Page): Promise<void> {
   await page.goto('/carte');
   await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible();
@@ -55,6 +62,7 @@ async function importLine(page: Page): Promise<void> {
 }
 
 test('les trains avancent avec le temps de jeu', async ({ page }) => {
+  await flagE2E(page);
   await importLine(page);
   const map = page.locator('.map[data-trains]');
   await expect(map).not.toHaveAttribute('data-trains', '');
@@ -66,6 +74,7 @@ test('les trains avancent avec le temps de jeu', async ({ page }) => {
 });
 
 test('avec mouvement réduit, les trains restent immobiles', async ({ page }) => {
+  await flagE2E(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await importLine(page);
   const map = page.locator('.map[data-trains]');
@@ -75,7 +84,29 @@ test('avec mouvement réduit, les trains restent immobiles', async ({ page }) =>
   expect(await map.getAttribute('data-trains')).toBe(first);
 });
 
+test('avec mouvement réduit, les trains sont rafraîchis sans animation toutes les 5 s', async ({
+  page,
+}) => {
+  await flagE2E(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await importLine(page);
+  const map = page.locator('.map[data-trains]');
+  await expect(map).not.toHaveAttribute('data-trains', '');
+  await page.getByRole('radio', { name: 'Vitesse ×16' }).click();
+  const first = await map.getAttribute('data-trains');
+  await expect(async () => {
+    expect(await map.getAttribute('data-trains')).not.toBe(first);
+  }).toPass({ timeout: 9000 });
+});
+
+test('hors tests, la signature des trains n’est pas calculée', async ({ page }) => {
+  await importLine(page);
+  await page.waitForTimeout(500);
+  await expect(page.locator('.map[data-trains]')).toHaveAttribute('data-trains', '');
+});
+
 test('sans ligne, aucun train', async ({ page }) => {
+  await flagE2E(page);
   await page.goto('/carte');
   await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible();
   await page.waitForTimeout(500);

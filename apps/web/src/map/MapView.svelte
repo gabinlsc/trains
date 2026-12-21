@@ -60,6 +60,9 @@
     }
   }
 
+  /** Rafraîchissement des trains avec mouvement réduit (ms réelles). */
+  const REDUCED_MOTION_REFRESH_MS = 5000;
+
   let helpOpen = $state(false);
 
   /** Champs où l'on saisit du texte ; une case à cocher garde le focus sans rien saisir. */
@@ -221,7 +224,8 @@
 
   // Trains : services recalculés au changement du réseau seulement ; à chaque
   // pas, positions à l'heure du jeu. Au plus 10 mises à jour par seconde, aucune
-  // en pause ni onglet masqué ; avec mouvement réduit, positions figées.
+  // en pause ni onglet masqué ; avec mouvement réduit, pas d'animation : les
+  // positions se rafraîchissent d'un bloc toutes les 5 secondes.
   /** Positions courantes des trains (attribut `data-trains`, lu par les tests E2E). */
   let trainsSignature = $state('');
   const trainServicesNow = $derived(trainServices(session.snapshot.network));
@@ -232,13 +236,20 @@
     const push = (): void => {
       const data = trainFeatures(network, services, trainsAt(services, clock.minuteOfDay));
       controller?.setTrains(data);
-      trainsSignature = data.features.map((f) => f.geometry.coordinates.join(',')).join(';');
+      // La signature ne sert qu'aux tests E2E, qui posent ce drapeau avant le chargement.
+      if ((window as unknown as { __E2E__?: boolean }).__E2E__) {
+        trainsSignature = data.features.map((f) => f.geometry.coordinates.join(',')).join(';');
+      }
     };
     untrack(push);
-    if (clock.speed === 'pause' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setInterval(() => {
-      if (!document.hidden) push();
-    }, 100);
+    if (clock.speed === 'pause') return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setInterval(
+      () => {
+        if (!document.hidden) push();
+      },
+      reduced ? REDUCED_MOTION_REFRESH_MS : 100,
+    );
     return () => {
       clearInterval(timer);
     };
@@ -260,13 +271,18 @@
     );
   });
 
-  // Bulles de demande : la source est mise à jour à chaque résultat, jamais recréée.
+  // Bulles de demande : la source est mise à jour à chaque nouveau résultat, jamais
+  // recréée. Dépend des parts et du seul passage à (ou depuis) « indisponible », pas
+  // de chaque changement d'état du calcul.
+  const demandUnavailable = $derived(demand.status === 'unavailable');
+  const zoneShares = $derived(demand.result?.zoneShares ?? null);
   $effect(() => {
     const table = demand.zonesTable;
     if (!table) return;
-    const shares =
-      demand.status === 'unavailable' ? 'unavailable' : (demand.result?.zoneShares ?? null);
-    overlays.setData('demand', demandBubbles(table, shares));
+    overlays.setData(
+      'demand',
+      demandBubbles(table, demandUnavailable ? 'unavailable' : zoneShares),
+    );
   });
 
   // La demande suit chaque modification du réseau (calcul différé, en worker).
