@@ -4,24 +4,23 @@
   import Button from '../ui/Button.svelte';
   import Panel from '../ui/Panel.svelte';
   import ProgressBar from '../ui/ProgressBar.svelte';
-  import type { GameSession, PanelTab } from './session.svelte.ts';
+  import type { GameSession } from './session.svelte.ts';
   import { loadTutorial, saveTutorial, TUTORIAL_STEPS, type TutorialStepId } from './tutorial.ts';
 
   let { session }: { session: GameSession } = $props();
 
   const saved = loadTutorial();
   const done = new SvelteSet<TutorialStepId>(saved.done);
-  const visited = new SvelteSet<PanelTab>();
-
-  $effect(() => {
-    visited.add(session.tab);
-  });
 
   const demand = $derived(session.demand.status === 'unavailable' ? null : session.demand.result);
   const rows = $derived(
     TUTORIAL_STEPS.map((step) => ({
       step,
-      value: step.progress({ network: session.snapshot.network, demand, visitedTabs: visited }),
+      value: step.progress({
+        network: session.snapshot.network,
+        demand,
+        visitedTabs: session.visitedTabs,
+      }),
     })),
   );
 

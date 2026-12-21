@@ -1,4 +1,5 @@
 import type { Position } from '@trains/shared';
+import { SvelteSet } from 'svelte/reactivity';
 import { DemandModel } from '../demand/model.svelte.ts';
 import { EditorStore } from '../editor/store.svelte.ts';
 import { OverlayManager } from '../map/layers/overlays.svelte.ts';
@@ -19,7 +20,9 @@ export class GameSession {
   readonly clock = new GameClock();
   /** Réseau pour les calculs lourds : limité pendant un glisser (voir NetworkSnapshot). */
   readonly snapshot = new NetworkSnapshot(this.editor.network);
-  tab = $state<PanelTab>('build');
+  #tab = $state<PanelTab>('build');
+  /** Onglets ouverts au moins une fois (objectif « ouvrir les statistiques »). */
+  readonly visitedTabs = new SvelteSet<PanelTab>(['build']);
   panelOpen = $state(true);
   /** Colonne Objectifs affichée ; masquée pour de bon une fois fermée. */
   goalsOpen = $state(false);
@@ -34,13 +37,27 @@ export class GameSession {
   /** Tiroir du profil en long déplié. */
   profileOpen = $state(true);
 
+  get tab(): PanelTab {
+    return this.#tab;
+  }
+
+  set tab(tab: PanelTab) {
+    this.#tab = tab;
+    this.visitedTabs.add(tab);
+  }
+
   /** Centrage de la carte, enregistré par `MapView` tant qu'elle existe. */
   private flyTo: ((position: Position) => void) | null = null;
 
   constructor() {
     // Volets fermés d'emblée sur écran étroit ; décidé au démarrage seulement,
     // un choix du joueur n'est jamais écrasé par un redimensionnement.
-    const compact = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1279px)').matches;
+    const media = (query: string): boolean =>
+      typeof matchMedia !== 'undefined' && matchMedia(query).matches;
+    const compact = media('(max-width: 1279px)');
+    // Mise en page juste dès la première image ; GameScreen suit ensuite les changements.
+    this.narrow = compact;
+    this.small = media('(max-width: 767px)');
     this.panelOpen = !compact;
     this.goalsAvailable = !loadTutorial().hidden;
     this.goalsOpen = this.goalsAvailable && !compact;
