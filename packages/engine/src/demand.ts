@@ -114,10 +114,18 @@ export function catchments(
   stations: readonly DemandStation[],
   radiusM = ACCESS_RADIUS_M,
 ): Map<string, Catchment> {
+  return catchmentsOf(zones, stations, assignZones(zones, stations, radiusM));
+}
+
+/** Bassins à partir d'un rabattement déjà calculé par `assignZones`. */
+function catchmentsOf(
+  zones: readonly Zone[],
+  stations: readonly DemandStation[],
+  assigned: readonly (string | null)[],
+): Map<string, Catchment> {
   const sums = new Map<string, { population: number; weightedMin: number }>();
   for (const s of stations) sums.set(s.id, { population: 0, weightedMin: 0 });
   const position = new Map(stations.map((s) => [s.id, s.position]));
-  const assigned = assignZones(zones, stations, radiusM);
   zones.forEach((zone, index) => {
     const id = assigned[index];
     if (zone.population <= 0 || id === null || id === undefined) return;
@@ -254,7 +262,8 @@ export function computeDemand(
 ): DemandResult {
   const served = new Set(lines.flatMap((l) => l.stops));
   const servedStations = stations.filter((s) => served.has(s.id));
-  const area = catchments(zones, servedStations);
+  const assigned = assignZones(zones, servedStations);
+  const area = catchmentsOf(zones, servedStations, assigned);
   const position = new Map(servedStations.map((s) => [s.id, s.position]));
 
   // Trajets possibles : sur chaque ligne, de tout arrêt vers tout arrêt
@@ -390,7 +399,7 @@ export function computeDemand(
       return total;
     });
   });
-  const zoneShares = assignZones(zones, servedStations).map((id) => {
+  const zoneShares = assigned.map((id) => {
     const total = id === null ? undefined : originTotals.get(id);
     return total && total.market > 0 ? total.rail / total.market : 0;
   });
