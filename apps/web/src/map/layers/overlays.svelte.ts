@@ -75,6 +75,22 @@ export class OverlayManager {
     this.sync();
   }
 
+  /**
+   * Remplace les données d'un calque `external`. Mémorisées pour le prochain
+   * style ; si la source existe déjà, elle est mise à jour (jamais recréée).
+   */
+  setData(id: string, data: FeatureCollection): void {
+    const overlay = OVERLAYS.find((o) => o.id === id);
+    if (!overlay) return;
+    const key = dataKeyOf(overlay);
+    this.cache.set(key, data);
+    const source = this.map?.getSource<GeoJSONSource>(sourceId(key));
+    if (source) {
+      void source.setData(data);
+      this.cache.markApplied(key);
+    }
+  }
+
   /** Ajoute sources et couches au style courant, au-dessus du fond de carte. */
   private install(): void {
     const map = this.map;
@@ -83,7 +99,7 @@ export class OverlayManager {
     this.cache.resetApplied();
     this.installed = false;
     for (const overlay of OVERLAYS) {
-      if (overlay.load) {
+      if (overlay.load || overlay.external) {
         const key = dataKeyOf(overlay);
         const id = sourceId(key);
         if (!map.getSource(id)) {

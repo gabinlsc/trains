@@ -95,8 +95,22 @@ export const fr = {
   },
   layers: {
     title: 'Calques',
-    open: 'Afficher les calques',
-    close: 'Masquer les calques',
+    chips: {
+      demand: 'Demande',
+      real: 'Réseau réel',
+      relief: 'Relief',
+      communes: 'Communes',
+      protected: 'Zones protégées',
+      heat: 'Montées en gare',
+      limits: 'Limites',
+    },
+    demand: 'Demande des communes (taille et part du train)',
+    legend: {
+      title: 'Légende de la demande',
+      train: 'prend le train',
+      car: 'en voiture',
+      size: 'taille = habitants',
+    },
     loading: 'chargement…',
     error: 'données indisponibles',
     groups: {

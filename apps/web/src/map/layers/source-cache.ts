@@ -55,6 +55,11 @@ export class SourceCache {
     }
   }
 
+  /** Données fournies par l'application : remplacent celles déjà connues. */
+  set(key: string, data: FeatureCollection): void {
+    this.loaded.set(key, data);
+  }
+
   get(key: string): FeatureCollection | undefined {
     return this.loaded.get(key);
   }

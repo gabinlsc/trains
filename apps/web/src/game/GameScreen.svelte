@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { t } from '../i18n/index.ts';
   import MapView from '../map/MapView.svelte';
+  import LayersBar from './LayersBar.svelte';
   import Hud from './Hud.svelte';
   import SidePanel from './SidePanel.svelte';
   import type { GameSession } from './session.svelte.ts';
@@ -39,7 +40,7 @@
       <MapView {session} />
     </main>
     <aside class="slot goals" data-slot="goals"></aside>
-    <div class="slot layers" data-slot="layers"></div>
+    <div class="slot layers" data-slot="layers"><LayersBar {session} /></div>
   </div>
 </div>
 

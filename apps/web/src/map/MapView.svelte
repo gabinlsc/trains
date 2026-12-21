@@ -22,7 +22,7 @@
   import ProfileDrawer from '../editor/ProfileDrawer.svelte';
   import { loadDataFile, type Table } from './layers/data.ts';
   import { DATA_ATTRIBUTIONS } from './layers/catalog.ts';
-  import LayersPanel from './layers/LayersPanel.svelte';
+  import { demandBubbles } from './layers/demand-bubbles.ts';
   import { BASEMAP_ATTRIBUTION, BASEMAP_SOURCE, buildStyle } from './style.ts';
   import { FRANCE_BOUNDS, MAX_BOUNDS, MAX_ZOOM, MIN_ZOOM } from './view.ts';
 
@@ -173,6 +173,7 @@
       });
     });
     overlays.attach(map, appliedTheme);
+    demand.preload();
     controller = new EditorController(map, editor, appliedTheme);
 
     map.on('error', (event: MapErrorEvent & { sourceId?: string }) => {
@@ -221,6 +222,12 @@
     );
   });
 
+  // Bulles de demande : la source est mise à jour à chaque résultat, jamais recréée.
+  $effect(() => {
+    const table = demand.zonesTable;
+    if (table) overlays.setData('demand', demandBubbles(table, demand.result?.zoneShares ?? null));
+  });
+
   // La demande suit chaque modification du réseau (calcul différé, en worker).
   $effect(() => {
     demand.update(editor.network);
@@ -253,7 +260,6 @@
 <div class="map-wrap">
   <div class="map" bind:this={container} role="region" aria-label={t('map.label')}></div>
   {#if !webglError}
-    <LayersPanel manager={overlays} />
     <ProfileDrawer store={editor} bind:open={session.profileOpen} />
   {/if}
   {#if basemapError}

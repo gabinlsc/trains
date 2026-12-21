@@ -26,6 +26,17 @@ const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 /** Couleur des lignes du joueur : franche, distincte du réseau réel en gris. */
 const PLAYER = { light: '#c8102e', dark: '#ff6b7f' } as const;
 
+/** Décalage des lignes commerciales, partagé par la ligne et son liseré. */
+const LINE_OFFSET = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  5,
+  ['*', ['get', 'offset'], 2.5],
+  12,
+  ['*', ['get', 'offset'], 5],
+] as const;
+
 function layers(theme: Theme): LayerSpecification[] {
   const ink = theme === 'dark' ? '#eef0f3' : '#14181f';
   const paper = theme === 'dark' ? '#151a21' : '#ffffff';
@@ -98,6 +109,18 @@ function layers(theme: Theme): LayerSpecification[] {
       },
     },
     {
+      // Liseré clair de 2 px de chaque côté, pour détacher la ligne du fond.
+      id: 'editor-lines-casing',
+      type: 'line',
+      source: SRC.lines,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': paper,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 12, 8],
+        'line-offset': LINE_OFFSET as never,
+      },
+    },
+    {
       // Lignes commerciales, au-dessus des voies, décalées quand elles se
       // partagent un tronçon.
       id: 'editor-lines',
@@ -107,15 +130,7 @@ function layers(theme: Theme): LayerSpecification[] {
       paint: {
         'line-color': ['get', 'color'],
         'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 12, 4],
-        'line-offset': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          5,
-          ['*', ['get', 'offset'], 2.5],
-          12,
-          ['*', ['get', 'offset'], 5],
-        ],
+        'line-offset': LINE_OFFSET as never,
       },
     },
     {
@@ -172,7 +187,7 @@ function layers(theme: Theme): LayerSpecification[] {
         'circle-stroke-color': [
           'case',
           ['==', ['get', 'kind'], 'station'],
-          ['match', ['get', 'station'], 'tgv', accent, ink],
+          ink,
           ['get', 'flyover'],
           ink,
           paper,

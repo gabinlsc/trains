@@ -16,6 +16,14 @@ export type DemandStatus = 'idle' | 'loading' | 'computing' | 'ready' | 'unavail
 export class DemandModel {
   status = $state<DemandStatus>('idle');
   result = $state.raw<DemandResult | null>(null);
+  /**
+   * Table des communes envoyée au moteur, gardée pour dessiner les bulles :
+   * `zonesFromTable` convertit chaque ligne en une zone, dans l'ordre, donc
+   * `result.zoneShares[i]` est la part de la ligne i. Une seule copie est
+   * conservée ici (le worker garde les zones converties de son côté).
+   */
+  zonesTable = $state.raw<Table | null>(null);
+  private tablePromise: Promise<Table> | null = null;
   private worker: Worker | null = null;
   private ready: Promise<boolean> | null = null;
   private latest = 0;
@@ -23,11 +31,27 @@ export class DemandModel {
     void this.compute(network);
   }, 400);
 
+  private loadTable(): Promise<Table> {
+    this.tablePromise ??= loadDataFile<Table>('communes.json').then((table) => {
+      this.zonesTable = table;
+      return table;
+    });
+    this.tablePromise.catch(() => {
+      this.tablePromise = null;
+    });
+    return this.tablePromise;
+  }
+
+  /** Charge les communes sans lancer de calcul, pour afficher les bulles d'un réseau vide. */
+  preload(): void {
+    this.loadTable().catch(() => undefined);
+  }
+
   private start(): Promise<boolean> {
     this.ready ??= (async () => {
       this.status = 'loading';
       try {
-        const table = await loadDataFile<Table>('communes.json');
+        const table = await this.loadTable();
         this.worker = createDemandWorker();
         this.worker.onmessage = (event: MessageEvent<DemandResponse>) => {
           // Seul le dernier calcul demandé compte.
