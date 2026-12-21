@@ -580,3 +580,21 @@ poids du paquet augmente de quelques centaines de ko de fichiers `woff2`,
 chargés à la demande par sous-ensemble Unicode (`unicode-range`) : seuls les
 alphabets utilisés sont téléchargés. Les anciens jetons de couleur restent
 définis comme alias des nouveaux.
+
+## ADR-032 — Session de jeu partagée par l'écran
+
+**Contexte.** `MapView.svelte` créait l'éditeur, le modèle de demande, les
+calques et la sauvegarde. Le bandeau et le panneau à onglets de l'écran de
+jeu doivent lire et modifier ces mêmes états sans passer par la carte.
+
+**Décision.** Une classe `GameSession` (`game/session.svelte.ts`) les
+regroupe, avec l'horloge de jeu (`GameClock`) et l'état de l'interface
+(onglet actif, panneau, objectifs). La page de la carte la crée au montage
+et la libère au démontage (`dispose` : sauvegarde écrite, worker de demande
+arrêté) ; `MapView` la reçoit en prop et ne garde que la carte MapLibre, son
+contrôleur et les effets qui les relient à la session.
+
+**Conséquences.** Un seul propriétaire pour les états de la partie, durée de
+vie liée à la page et non à la carte. L'horloge ne pilote que l'animation :
+en Mode libre elle n'influe sur aucun calcul. Les classes de la session
+restent testables sans composant Svelte.

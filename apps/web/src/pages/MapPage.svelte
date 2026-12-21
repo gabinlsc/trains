@@ -1,8 +1,15 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
+  import { GameSession } from '../game/session.svelte.ts';
   import { t } from '../i18n/index.ts';
   import { handleLinkClick, ROUTES } from '../lib/router.svelte.ts';
   import ThemeToggle from '../lib/ThemeToggle.svelte';
   import MapView from '../map/MapView.svelte';
+
+  const session = new GameSession();
+  onDestroy(() => {
+    session.dispose();
+  });
 </script>
 
 <div class="layout">
@@ -18,7 +25,7 @@
   </header>
   <main class="stage">
     <h1 class="visually-hidden">{t('map.title')}</h1>
-    <MapView />
+    <MapView {session} />
   </main>
 </div>
 

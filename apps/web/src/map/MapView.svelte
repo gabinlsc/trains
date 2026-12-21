@@ -13,24 +13,20 @@
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
   import { Protocol } from 'pmtiles';
   import { onDestroy, onMount } from 'svelte';
+  import type { GameSession } from '../game/session.svelte.ts';
   import { t } from '../i18n/index.ts';
   import { theme } from '../lib/theme.svelte.ts';
   import { EditorController } from '../editor/controller.ts';
   import type { SnapTarget } from '../editor/snap.ts';
-  import { EditorStore } from '../editor/store.svelte.ts';
   import Dashboard from '../demand/Dashboard.svelte';
-  import { DemandModel } from '../demand/model.svelte.ts';
   import Inspector from '../editor/Inspector.svelte';
   import LinesPanel from '../editor/LinesPanel.svelte';
   import ProfileDrawer from '../editor/ProfileDrawer.svelte';
   import Toolbar from '../editor/Toolbar.svelte';
   import GamePanel from '../storage/GamePanel.svelte';
-  import { GamePersistence } from '../storage/persistence.svelte.ts';
-  import { GameStorage } from '../storage/projects.ts';
   import { loadDataFile, type Table } from './layers/data.ts';
   import { DATA_ATTRIBUTIONS } from './layers/catalog.ts';
   import LayersPanel from './layers/LayersPanel.svelte';
-  import { OverlayManager } from './layers/overlays.svelte.ts';
   import { BASEMAP_ATTRIBUTION, BASEMAP_SOURCE, buildStyle } from './style.ts';
   import { FRANCE_BOUNDS, MAX_BOUNDS, MAX_ZOOM, MIN_ZOOM } from './view.ts';
 
@@ -39,15 +35,11 @@
   let basemapError = $state(false);
   let webglError = $state(false);
   let appliedTheme = theme.effective;
-  const overlays = new OverlayManager();
-  const editor = new EditorStore();
-  const demand = new DemandModel();
+  let { session }: { session: GameSession } = $props();
+  // La session vit autant que la page : ses références ne changent pas.
+  // svelte-ignore state_referenced_locally
+  const { editor, demand, overlays, persistence } = session;
   let heat = $state<boolean>(false);
-  const persistence = new GamePersistence(
-    editor,
-    typeof indexedDB === 'undefined' ? null : new GameStorage(indexedDB),
-  );
-  void persistence.restore();
   let controller: EditorController | null = null;
   let stationsRequested = false;
 
@@ -230,8 +222,6 @@
   });
 
   onDestroy(() => {
-    persistence.schedule.flush();
-    demand.dispose();
     map?.remove();
     map = null;
   });
