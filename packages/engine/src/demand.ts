@@ -82,19 +82,16 @@ export interface Catchment {
   accessMin: number;
 }
 
-/** Population et temps d'accès de chaque gare desservie. */
-export function catchments(
+/** Gare de rabattement de chaque zone (même ordre que `zones`), null au-delà du rayon. */
+export function assignZones(
   zones: readonly Zone[],
   stations: readonly DemandStation[],
   radiusM = ACCESS_RADIUS_M,
-): Map<string, Catchment> {
-  const sums = new Map<string, { population: number; weightedMin: number }>();
-  for (const s of stations) sums.set(s.id, { population: 0, weightedMin: 0 });
+): (string | null)[] {
   // Préfiltre en degrés : un rayon de 20 km fait au plus 0,3° en longitude
   // à la latitude de la France.
   const dLat = radiusM / 111_320;
-  for (const zone of zones) {
-    if (zone.population <= 0) continue;
+  return zones.map((zone) => {
     let best: DemandStation | null = null;
     let bestDistance = radiusM;
     const dLng = dLat / Math.cos((zone.position[1] * Math.PI) / 180);
@@ -107,12 +104,29 @@ export function catchments(
         bestDistance = d;
       }
     }
-    if (!best) continue;
-    const sum = sums.get(best.id) as { population: number; weightedMin: number };
-    const minutes = ACCESS_FIXED_MIN + (bestDistance / 1000 / ACCESS_SPEED_KMH) * 60;
+    return best ? best.id : null;
+  });
+}
+
+/** Population et temps d'accès de chaque gare desservie. */
+export function catchments(
+  zones: readonly Zone[],
+  stations: readonly DemandStation[],
+  radiusM = ACCESS_RADIUS_M,
+): Map<string, Catchment> {
+  const sums = new Map<string, { population: number; weightedMin: number }>();
+  for (const s of stations) sums.set(s.id, { population: 0, weightedMin: 0 });
+  const position = new Map(stations.map((s) => [s.id, s.position]));
+  const assigned = assignZones(zones, stations, radiusM);
+  zones.forEach((zone, index) => {
+    const id = assigned[index];
+    if (zone.population <= 0 || id === null || id === undefined) return;
+    const sum = sums.get(id) as { population: number; weightedMin: number };
+    const distance = haversineDistance(zone.position, position.get(id) as LngLat);
+    const minutes = ACCESS_FIXED_MIN + (distance / 1000 / ACCESS_SPEED_KMH) * 60;
     sum.population += zone.population;
     sum.weightedMin += zone.population * minutes;
-  }
+  });
   const result = new Map<string, Catchment>();
   for (const [id, sum] of sums) {
     result.set(id, {
@@ -205,6 +219,11 @@ export interface DemandResult {
   matrix: { stations: string[]; minutes: (number | null)[][] };
   /** Principales relations (deux sens réunis), par trafic décroissant. */
   topPairs: { from: string; to: string; tripsPerDay: number; railShare: number }[];
+  /**
+   * Part du train de chaque commune, dans [0, 1], même ordre que `zones` :
+   * celle de sa gare de rabattement (0 hors rayon ou sans marché).
+   */
+  zoneShares: number[];
 }
 
 const DAYS_PER_YEAR = 365;
@@ -284,6 +303,7 @@ export function computeDemand(
   let railTrips = 0;
   let market = 0;
   const ids = servedStations.map((s) => s.id);
+  const originTotals = new Map<string, { market: number; rail: number }>();
 
   for (let i = 0; i < ids.length; i++) {
     const origin = ids[i] as string;
@@ -303,6 +323,9 @@ export function computeDemand(
       // Déplacements d'origine i vers j (un sens) : la moitié du marché du couple.
       const trips = (GRAVITY_K * ci.population * cj.population) / (km * km) / 2;
       market += trips;
+      const total = originTotals.get(origin) ?? { market: 0, rail: 0 };
+      total.market += trips;
+      originTotals.set(origin, total);
       const pathCost = paths.cost.get(destination);
       const railMin =
         pathCost === undefined
@@ -311,6 +334,7 @@ export function computeDemand(
       const share = railShare(railMin, carCost(crow));
       const rail = trips * share;
       if (rail <= 0) continue;
+      total.rail += rail;
       railTrips += rail;
       const key = origin < destination ? `${origin}|${destination}` : `${destination}|${origin}`;
       const pair = pairs.get(key) ?? { tripsPerDay: 0, railShare: share };
@@ -366,6 +390,10 @@ export function computeDemand(
       return total;
     });
   });
+  const zoneShares = assignZones(zones, servedStations).map((id) => {
+    const total = id === null ? undefined : originTotals.get(id);
+    return total && total.market > 0 ? total.rail / total.market : 0;
+  });
   const result: DemandResult = {
     railTripsPerDay: railTrips,
     marketTripsPerDay: market,
@@ -373,6 +401,7 @@ export function computeDemand(
     boardings,
     catchments: Object.fromEntries(area),
     topPairs,
+    zoneShares,
     matrix: { stations: matrixIds, minutes },
   };
   lines.forEach((line, index) => {

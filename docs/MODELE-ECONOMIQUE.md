@@ -144,6 +144,9 @@ worker du navigateur à chaque modification du réseau.
 1. **Rabattement** : chaque commune rejoint la gare desservie la plus
    proche à moins de 20 km. Temps d'accès : 5 min plus le trajet à
    25 km/h.
+   La part du train d'une commune est celle de sa gare de rabattement :
+   voyageurs en train sur marché tous modes, sur toutes les relations au
+   départ de cette gare (0 hors rayon).
 2. **Marché** : entre deux gares, le nombre de déplacements quotidiens tous
    modes vaut K · Pᵢ · Pⱼ / d², avec Pᵢ et Pⱼ les populations rabattues, d
    la distance à vol d'oiseau (au moins 10 km) et K = 3,5 × 10⁻⁴, calé

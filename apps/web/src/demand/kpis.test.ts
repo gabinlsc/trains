@@ -34,6 +34,7 @@ const DEMAND = {
   boardings: {},
   catchments: {},
   topPairs: [],
+  zoneShares: [],
   matrix: { stations: [], minutes: [] },
 } satisfies DemandResult;
 
