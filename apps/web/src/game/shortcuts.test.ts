@@ -24,6 +24,17 @@ describe('raccourcis clavier', () => {
     expect(shortcutAction(press('s'), ctx)).toEqual({ kind: 'tool', tool: 'select' });
   });
 
+  it('accepte les chiffres par la position de la touche (AZERTY, pavé numérique)', () => {
+    const azerty = (key: string, code: string) => press(key, { code });
+    expect(shortcutAction(azerty('&', 'Digit1'), ctx)).toEqual({ kind: 'tool', tool: 'draw' });
+    expect(shortcutAction(azerty('é', 'Digit2'), ctx)).toEqual({ kind: 'tool', tool: 'station' });
+    expect(shortcutAction(azerty('"', 'Digit3'), ctx)).toEqual({ kind: 'tool', tool: 'junction' });
+    expect(shortcutAction(azerty('2', 'Numpad2'), ctx)).toEqual({ kind: 'tool', tool: 'station' });
+    // Avec Maj ou un modificateur, ce n'est plus un raccourci d'outil.
+    expect(shortcutAction({ ...azerty('é', 'Digit2'), shiftKey: true }, ctx)).toBeNull();
+    expect(shortcutAction({ ...azerty('é', 'Digit2'), ctrlKey: true }, ctx)).toBeNull();
+  });
+
   it('ouvre les statistiques avec B et l’aide avec ?', () => {
     expect(shortcutAction(press('b'), ctx)).toEqual({ kind: 'tab', tab: 'stats' });
     expect(shortcutAction(press('?', { shiftKey: true }), ctx)).toEqual({ kind: 'help' });

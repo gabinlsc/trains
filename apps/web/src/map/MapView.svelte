@@ -74,6 +74,7 @@
     const action = shortcutAction(
       {
         key: event.key,
+        code: event.code,
         ctrlKey: event.ctrlKey,
         metaKey: event.metaKey,
         shiftKey: event.shiftKey,
