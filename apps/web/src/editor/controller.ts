@@ -20,6 +20,7 @@ const SRC = {
   lines: 'editor-lines',
   lineDraft: 'editor-line-draft',
   heat: 'editor-heat',
+  trains: 'editor-trains',
 } as const;
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
@@ -228,7 +229,47 @@ function layers(theme: Theme): LayerSpecification[] {
       },
       paint: { 'text-color': ink, 'text-halo-color': paper, 'text-halo-width': 1.5 },
     },
+    {
+      // Trains : rectangle sombre orienté par le cap, pastille à la couleur de la ligne.
+      id: 'editor-trains',
+      type: 'symbol',
+      source: SRC.trains,
+      layout: {
+        'icon-image': TRAIN_ICON,
+        'icon-rotate': ['-', ['get', 'bearing'], 90],
+        'icon-rotation-alignment': 'map',
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.45, 12, 1],
+      },
+      paint: { 'icon-color': '#13213A', 'icon-halo-color': '#FFFDF8', 'icon-halo-width': 1 },
+    },
+    {
+      id: 'editor-trains-dot',
+      type: 'circle',
+      source: SRC.trains,
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 2, 12, 4],
+        'circle-color': ['get', 'color'],
+      },
+    },
   ];
+}
+
+const TRAIN_ICON = 'editor-train';
+
+/** Rectangle blanc (image SDF, teintée par la couche), dessiné sans ressource externe. */
+function trainIcon(): ImageData | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = 20;
+  canvas.height = 10;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.roundRect(1, 1, 18, 8, 2);
+  ctx.fill();
+  return ctx.getImageData(0, 0, 20, 10);
 }
 
 /**
@@ -240,6 +281,8 @@ export class EditorController {
   private hover: DraftPoint | null = null;
   private dragging: Id | null = null;
   private theme: Theme;
+  /** Dernières positions de trains, réappliquées après un changement de style. */
+  private trains: FeatureCollection = EMPTY;
   /** Gares réelles proposées à l'aimantation (chargées par la page). */
   stations: SnapTarget[] = [];
 
@@ -289,10 +332,15 @@ export class EditorController {
     for (const id of Object.values(SRC)) {
       if (!this.map.getSource(id)) this.map.addSource(id, { type: 'geojson', data: EMPTY });
     }
+    if (!this.map.hasImage(TRAIN_ICON)) {
+      const icon = trainIcon();
+      if (icon) this.map.addImage(TRAIN_ICON, icon, { sdf: true });
+    }
     for (const layer of layers(this.theme)) {
       if (!this.map.getLayer(layer.id)) this.map.addLayer(layer);
     }
     this.render();
+    void this.map.getSource<GeoJSONSource>(SRC.trains)?.setData(this.trains);
   }
 
   /** Redessine le réseau et la sélection (appelé à chaque changement d'état). */
@@ -308,6 +356,12 @@ export class EditorController {
     this.map.setFilter('editor-segments-selected', selected as never);
     this.map.setFilter('editor-nodes-selected', selected as never);
     this.renderDraft();
+  }
+
+  /** Trains en circulation (source `editor-trains`). */
+  setTrains(data: FeatureCollection): void {
+    this.trains = data;
+    void this.map.getSource<GeoJSONSource>(SRC.trains)?.setData(data);
   }
 
   /** Carte de chaleur des montées ; null l'efface. */

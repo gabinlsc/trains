@@ -12,8 +12,10 @@
   } from 'maplibre-gl';
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
   import { Protocol } from 'pmtiles';
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
+  import { trainsAt } from '@trains/engine';
   import type { GameSession } from '../game/session.svelte.ts';
+  import { trainFeatures, trainServices } from '../game/trains.ts';
   import { shortcutAction } from '../game/shortcuts.ts';
   import { t } from '../i18n/index.ts';
   import { theme } from '../lib/theme.svelte.ts';
@@ -206,6 +208,31 @@
     controller?.renderLineDraft(editor.lineDraft);
   });
 
+  // Trains : services recalculés au changement du réseau seulement ; à chaque
+  // pas, positions à l'heure du jeu. Au plus 10 mises à jour par seconde, aucune
+  // en pause ni onglet masqué ; avec mouvement réduit, positions figées.
+  /** Positions courantes des trains (attribut `data-trains`, lu par les tests E2E). */
+  let trainsSignature = $state('');
+  const trainServicesNow = $derived(trainServices(editor.network));
+  $effect(() => {
+    const services = trainServicesNow;
+    const network = editor.network;
+    const clock = session.clock;
+    const push = (): void => {
+      const data = trainFeatures(network, services, trainsAt(services, clock.minuteOfDay));
+      controller?.setTrains(data);
+      trainsSignature = data.features.map((f) => f.geometry.coordinates.join(',')).join(';');
+    };
+    untrack(push);
+    if (clock.speed === 'pause' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) push();
+    }, 100);
+    return () => {
+      clearInterval(timer);
+    };
+  });
+
   // Carte de chaleur : montées par gare, rapportées à la gare la plus chargée.
   $effect(() => {
     const result = demand.result;
@@ -261,7 +288,13 @@
 />
 
 <div class="map-wrap">
-  <div class="map" bind:this={container} role="region" aria-label={t('map.label')}></div>
+  <div
+    class="map"
+    bind:this={container}
+    role="region"
+    aria-label={t('map.label')}
+    data-trains={trainsSignature}
+  ></div>
   {#if !webglError}
     <ProfileDrawer store={editor} bind:open={session.profileOpen} />
   {/if}
