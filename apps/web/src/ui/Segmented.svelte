@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends string">
   interface Props {
     label: string;
-    options: { value: T; label: string }[];
+    options: { value: T; label: string; aria?: string }[];
     value: T;
   }
 
@@ -13,6 +13,7 @@
     <button
       type="button"
       role="radio"
+      aria-label={option.aria}
       aria-checked={value === option.value}
       tabindex={value === option.value ? 0 : -1}
       class:on={value === option.value}
