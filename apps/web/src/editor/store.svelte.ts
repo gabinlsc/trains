@@ -8,6 +8,7 @@ import {
   insertNodeOnSegment,
   moveNode,
   NetworkError,
+  type NetworkNode,
   removeLine,
   removeNode,
   removeSegment,
@@ -182,11 +183,25 @@ export class EditorStore {
    * bifurcation. Une seule étape d'historique ; le nœud est sélectionné.
    */
   placeOnSegment(segmentId: Id, position: Position, kind: 'station' | 'junction'): Id | null {
+    const current = this.network;
+    let existing: NetworkNode | null = null;
+    try {
+      const probe = insertNodeOnSegment(current, segmentId, position);
+      if (probe.network === current) existing = probe.node;
+    } catch (error) {
+      // Tronçon inconnu : le refus est rapporté par execute ci-dessous.
+      if (!(error instanceof NetworkError)) throw error;
+    }
+    // Clic sur une extrémité : aucune coupure. Une gare existante reste intacte ;
+    // un nœud nu devient une gare ; une bifurcation n'a rien à faire.
+    if (existing && (kind === 'junction' || existing.station)) return null;
     const placed: { id: Id | null } = { id: null };
     const ok = this.execute(
       kind === 'station' ? 'Placer une gare' : 'Placer une bifurcation',
       (network) => {
-        const inserted = insertNodeOnSegment(network, segmentId, position);
+        const inserted = existing
+          ? { network, node: existing }
+          : insertNodeOnSegment(network, segmentId, position);
         placed.id = inserted.node.id;
         if (kind === 'junction') return inserted.network;
         return updateNode(inserted.network, inserted.node.id, {
