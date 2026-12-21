@@ -71,7 +71,7 @@
     border-color: transparent;
   }
   .btn[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--inverse-bg);
+    color: var(--inverse-text);
   }
 </style>

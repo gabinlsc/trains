@@ -19,7 +19,13 @@ export class GameSession {
   tab = $state<PanelTab>('build');
   panelOpen = $state(true);
   /** Colonne Objectifs affichée ; masquée pour de bon une fois fermée. */
-  goalsOpen = $state(!loadTutorial().hidden);
+  goalsOpen = $state(false);
+  /** Objectifs disponibles : faux une fois masqués pour de bon. */
+  goalsAvailable = $state(true);
+  /** Écran de 768 à 1279 px (ou moins) : panneau et objectifs en volets. */
+  narrow = $state(false);
+  /** Écran de moins de 768 px : lecture seule, sans outils de tracé. */
+  small = $state(false);
   /** Carte de chaleur des montées en gare (onglet Statistiques). */
   heat = $state(false);
   /** Tiroir du profil en long déplié. */
@@ -29,6 +35,12 @@ export class GameSession {
   private flyTo: ((position: Position) => void) | null = null;
 
   constructor() {
+    // Volets fermés d'emblée sur écran étroit ; décidé au démarrage seulement,
+    // un choix du joueur n'est jamais écrasé par un redimensionnement.
+    const compact = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1279px)').matches;
+    this.panelOpen = !compact;
+    this.goalsAvailable = !loadTutorial().hidden;
+    this.goalsOpen = this.goalsAvailable && !compact;
     this.persistence = new GamePersistence(
       this.editor,
       typeof indexedDB === 'undefined' ? null : new GameStorage(indexedDB),

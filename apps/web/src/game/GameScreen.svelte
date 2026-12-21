@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { t } from '../i18n/index.ts';
   import MapView from '../map/MapView.svelte';
   import LayersBar from './LayersBar.svelte';
@@ -9,6 +10,17 @@
   import type { GameSession } from './session.svelte.ts';
 
   let { session }: { session: GameSession } = $props();
+
+  const narrowQuery = new MediaQuery('max-width: 1279px');
+  const smallQuery = new MediaQuery('max-width: 767px');
+  $effect(() => {
+    session.narrow = narrowQuery.current;
+    session.small = smallQuery.current;
+  });
+  // Sous 768 px, aucun outil de tracé ne reste actif.
+  $effect(() => {
+    if (session.small && session.editor.tool !== 'select') session.editor.setTool('select');
+  });
 
   // Avance l'horloge à chaque image ; rien ne tourne onglet masqué.
   onMount(() => {
@@ -32,25 +44,50 @@
 
 <div class="screen">
   <Hud {session} />
-  <div class="body">
-    <div class="slot panel" data-slot="panel">
-      <SidePanel {session} />
-    </div>
+  <div class="body" class:narrow={session.narrow} class:small={session.small}>
+    {#if !session.narrow || session.panelOpen}
+      <div class="slot panel" class:drawer={session.narrow} data-slot="panel">
+        <SidePanel {session} />
+      </div>
+    {/if}
     <main class="stage">
       <h1 class="visually-hidden">{t('map.title')}</h1>
       <MapView {session} />
     </main>
     {#if session.goalsOpen}
-      <aside class="slot goals" data-slot="goals"><Goals {session} /></aside>
+      <aside class="slot goals" class:drawer={session.narrow} data-slot="goals">
+        <Goals {session} />
+      </aside>
     {/if}
     <div class="slot layers" data-slot="layers"><LayersBar {session} /></div>
+    {#if session.narrow}
+      <div class="openers">
+        {#if !session.panelOpen}
+          <button
+            type="button"
+            onclick={() => {
+              session.panelOpen = true;
+            }}>{t('panel.open')}</button
+          >
+        {/if}
+        {#if session.goalsAvailable}
+          <button
+            type="button"
+            aria-expanded={session.goalsOpen}
+            onclick={() => {
+              session.goalsOpen = !session.goalsOpen;
+            }}>{t('goals.toggle')}</button
+          >
+        {/if}
+      </div>
+    {/if}
   </div>
 </div>
 
 <style>
   .screen {
     display: grid;
-    grid-template-rows: 60px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     height: 100vh;
     height: 100dvh;
   }
@@ -62,6 +99,66 @@
       'panel map goals'
       'layers layers layers';
     min-height: 0;
+    position: relative;
+  }
+  .body.narrow {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'map'
+      'layers';
+  }
+  /* Volets superposés à la carte, fermés par défaut. */
+  .drawer {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    min-height: 0;
+    max-width: 100%;
+  }
+  .panel.drawer {
+    left: 0;
+  }
+  .panel.drawer :global(.side) {
+    width: min(23rem, 90vw);
+    box-shadow: var(--shadow-block);
+  }
+  .goals.drawer {
+    right: 0;
+    overflow: auto;
+  }
+  /* Sous 768 px, le panneau devient un tiroir bas. */
+  .small .panel.drawer {
+    top: auto;
+    right: 0;
+    height: 60%;
+  }
+  .small .panel.drawer :global(.side) {
+    width: 100%;
+    border-right: 0;
+    border-top: var(--border-strong);
+  }
+  .openers {
+    position: absolute;
+    z-index: 4;
+    top: var(--space-2);
+    left: var(--space-2);
+    display: flex;
+    gap: var(--space-2);
+  }
+  .openers button {
+    min-height: 2.25rem;
+    padding: 0 var(--space-3);
+    border: var(--border-strong);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    color: var(--text);
+    font: 600 0.85rem var(--font-sans);
+    cursor: pointer;
+  }
+  .openers button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
   .panel {
     grid-area: panel;

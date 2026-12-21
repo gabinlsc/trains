@@ -87,6 +87,8 @@
       },
     );
     if (!action) return;
+    // Sous 768 px la carte se consulte seulement : aucun outil de tracé.
+    if (session.small && action.kind === 'tool' && action.tool !== 'select') return;
     switch (action.kind) {
       case 'undo':
         event.preventDefault();

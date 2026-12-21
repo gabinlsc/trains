@@ -56,7 +56,7 @@
     aria-label={t('hud.modalShare')}
     aria-valuemin={0}
     aria-valuemax={100}
-    aria-valuenow={railPercent ?? undefined}
+    aria-valuenow={railPercent ?? 0}
     aria-valuetext={railPercent === null ? hint : undefined}
   >
     <div class="bar" aria-hidden="true">
@@ -97,9 +97,10 @@
   .hud {
     display: flex;
     align-items: center;
-    gap: var(--space-4);
-    height: 60px;
-    padding: 0 var(--space-4);
+    gap: var(--space-2) var(--space-4);
+    flex-wrap: wrap;
+    min-height: 60px;
+    padding: var(--space-1) var(--space-4);
     border-bottom: var(--border-strong);
     background: var(--surface);
     color: var(--text);
@@ -154,15 +155,36 @@
   .tiles {
     display: flex;
     gap: var(--space-2);
+    flex-wrap: wrap;
     margin-left: auto;
   }
   .tiles :global(.tile) {
     padding: 2px var(--space-3);
   }
-  @media (max-width: 1100px) {
-    .name,
+  @media (max-width: 1279px) {
+    /* Masqué visuellement, gardé pour le nom accessible du lien. */
+    .name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
     .share {
+      min-width: 7rem;
+    }
+  }
+  /* Sous 768 px : heure, vitesse et part du train seulement. */
+  @media (max-width: 767px) {
+    .tiles {
       display: none;
+    }
+    .hud {
+      gap: var(--space-2);
+    }
+    .share {
+      flex: 1 1 8rem;
     }
   }
 </style>

@@ -40,8 +40,8 @@
     max-width: 16rem;
     padding: var(--space-1) var(--space-2);
     font: 500 0.75rem var(--font-sans);
-    color: var(--paper);
-    background: var(--ink);
+    color: var(--inverse-text);
+    background: var(--inverse-bg);
     border-radius: var(--radius-s);
     visibility: hidden;
     pointer-events: none;

@@ -62,8 +62,8 @@
     border-left: 1px solid var(--border);
   }
   button.on {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--inverse-bg);
+    color: var(--inverse-text);
   }
   button:focus-visible {
     outline: 3px solid var(--accent);

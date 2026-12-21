@@ -81,6 +81,7 @@ export const fr = {
     progress: 'Progression : {done} sur {total}',
     count: '{done} / {total}',
     hide: 'Masquer les objectifs',
+    toggle: 'Objectifs',
     track5km: 'Poser 5 km de voie',
     twoStations: 'Relier deux gares',
     firstLine: 'Créer une première ligne',
@@ -179,6 +180,8 @@ export const fr = {
     tabs: 'Panneau de jeu',
     fold: 'Replier le panneau',
     unfold: 'Déplier le panneau',
+    open: 'Ouvrir le panneau',
+    readOnly: 'Le tracé se fait sur un écran plus large',
     tabNames: {
       build: 'Construire',
       lines: 'Lignes',

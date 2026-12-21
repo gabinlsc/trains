@@ -44,102 +44,106 @@
 </script>
 
 <div class="build">
-  <div class="tools" role="toolbar" aria-label={t('editor.toolbar')}>
-    {#each tools as { tool, icon } (tool)}
-      <button
-        type="button"
-        class="tool"
-        aria-pressed={store.tool === tool}
-        aria-label={t(`editor.tools.${tool}`)}
-        title={t(`editor.tools.${tool}`)}
-        onclick={() => {
-          store.setTool(tool);
-        }}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[icon]} /></svg>
-        <span>{t(`editor.tools.${tool}`).replace(/ \(.*\)$/, '')}</span>
-      </button>
-    {/each}
-  </div>
-
-  <p class="hint">{hint}</p>
-  {#if store.tool === 'line'}
-    <p class="count">{t('editor.lineStops', { count: store.lineDraft.length })}</p>
-  {/if}
-
-  {#if store.tool === 'draw'}
-    <div class="settings" role="group" aria-label={t('editor.drawTitle')}>
-      <label class="field">
-        {t('editor.speed')}
-        <select
-          value={store.spec.designSpeedKmh}
-          onchange={(event) => {
-            store.spec = { ...store.spec, designSpeedKmh: Number(event.currentTarget.value) };
+  {#if session.small}
+    <p class="hint">{t('panel.readOnly')}</p>
+  {:else}
+    <div class="tools" role="toolbar" aria-label={t('editor.toolbar')}>
+      {#each tools as { tool, icon } (tool)}
+        <button
+          type="button"
+          class="tool"
+          aria-pressed={store.tool === tool}
+          aria-label={t(`editor.tools.${tool}`)}
+          title={t(`editor.tools.${tool}`)}
+          onclick={() => {
+            store.setTool(tool);
           }}
         >
-          {#each SPEEDS as speed (speed)}
-            <option value={speed}>{speed} km/h</option>
-          {/each}
-        </select>
-      </label>
-      <p class="radius">
-        {t('editor.radius', { radius: fmt.format(minRadiusForSpeed(store.spec.designSpeedKmh)) })}
-      </p>
-      <Segmented
-        label={t('editor.tracksSetting')}
-        options={TRACK_COUNTS.map((n) => ({
-          value: String(n),
-          label: String(n),
-          aria: t(`trackCounts.${n}`),
-        }))}
-        bind:value={() => String(store.spec.tracks), setTracks}
-      />
-      <label class="field">
-        {t('editor.electrificationSetting')}
-        <select
-          value={store.spec.electrification}
-          onchange={(event) => {
-            store.spec = {
-              ...store.spec,
-              electrification: ElectrificationSchema.parse(event.currentTarget.value),
-            };
-          }}
-        >
-          {#each ElectrificationSchema.options as value (value)}
-            <option {value}>{t(`electrifications.${value}`)}</option>
-          {/each}
-        </select>
-      </label>
-      <label class="field">
-        {t('editor.signallingSetting')}
-        <select
-          value={store.spec.signalling}
-          onchange={(event) => {
-            store.spec = {
-              ...store.spec,
-              signalling: SignallingSchema.parse(event.currentTarget.value),
-            };
-          }}
-        >
-          {#each SignallingSchema.options as value (value)}
-            <option {value}>{t(`signallings.${value}`)}</option>
-          {/each}
-        </select>
-      </label>
-      <label class="field">
-        {t('editor.gaugeSetting')}
-        <select
-          value={store.spec.gauge}
-          onchange={(event) => {
-            store.spec = { ...store.spec, gauge: GaugeSchema.parse(event.currentTarget.value) };
-          }}
-        >
-          {#each GaugeSchema.options as value (value)}
-            <option {value}>{t(`gauges.${value}`)}</option>
-          {/each}
-        </select>
-      </label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[icon]} /></svg>
+          <span>{t(`editor.tools.${tool}`).replace(/ \(.*\)$/, '')}</span>
+        </button>
+      {/each}
     </div>
+
+    <p class="hint">{hint}</p>
+    {#if store.tool === 'line'}
+      <p class="count">{t('editor.lineStops', { count: store.lineDraft.length })}</p>
+    {/if}
+
+    {#if store.tool === 'draw'}
+      <div class="settings" role="group" aria-label={t('editor.drawTitle')}>
+        <label class="field">
+          {t('editor.speed')}
+          <select
+            value={store.spec.designSpeedKmh}
+            onchange={(event) => {
+              store.spec = { ...store.spec, designSpeedKmh: Number(event.currentTarget.value) };
+            }}
+          >
+            {#each SPEEDS as speed (speed)}
+              <option value={speed}>{speed} km/h</option>
+            {/each}
+          </select>
+        </label>
+        <p class="radius">
+          {t('editor.radius', { radius: fmt.format(minRadiusForSpeed(store.spec.designSpeedKmh)) })}
+        </p>
+        <Segmented
+          label={t('editor.tracksSetting')}
+          options={TRACK_COUNTS.map((n) => ({
+            value: String(n),
+            label: String(n),
+            aria: t(`trackCounts.${n}`),
+          }))}
+          bind:value={() => String(store.spec.tracks), setTracks}
+        />
+        <label class="field">
+          {t('editor.electrificationSetting')}
+          <select
+            value={store.spec.electrification}
+            onchange={(event) => {
+              store.spec = {
+                ...store.spec,
+                electrification: ElectrificationSchema.parse(event.currentTarget.value),
+              };
+            }}
+          >
+            {#each ElectrificationSchema.options as value (value)}
+              <option {value}>{t(`electrifications.${value}`)}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="field">
+          {t('editor.signallingSetting')}
+          <select
+            value={store.spec.signalling}
+            onchange={(event) => {
+              store.spec = {
+                ...store.spec,
+                signalling: SignallingSchema.parse(event.currentTarget.value),
+              };
+            }}
+          >
+            {#each SignallingSchema.options as value (value)}
+              <option {value}>{t(`signallings.${value}`)}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="field">
+          {t('editor.gaugeSetting')}
+          <select
+            value={store.spec.gauge}
+            onchange={(event) => {
+              store.spec = { ...store.spec, gauge: GaugeSchema.parse(event.currentTarget.value) };
+            }}
+          >
+            {#each GaugeSchema.options as value (value)}
+              <option {value}>{t(`gauges.${value}`)}</option>
+            {/each}
+          </select>
+        </label>
+      </div>
+    {/if}
   {/if}
 
   <Inspector {store} demand={session.demand} />
@@ -184,8 +188,8 @@
     box-shadow: 2px 2px 0 var(--text);
   }
   .tool[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--inverse-bg);
+    color: var(--inverse-text);
   }
   .tool:focus-visible,
   .profile:focus-visible {
@@ -236,7 +240,7 @@
     cursor: pointer;
   }
   .profile[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--inverse-bg);
+    color: var(--inverse-text);
   }
 </style>

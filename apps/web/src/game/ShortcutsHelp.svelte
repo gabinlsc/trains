@@ -49,7 +49,7 @@
     padding: 0.1rem 0.4rem;
     font: 600 0.8rem var(--font-mono);
     background: var(--land);
-    color: var(--ink);
+    color: var(--text);
     border: var(--border-strong);
     border-radius: var(--radius-s);
   }

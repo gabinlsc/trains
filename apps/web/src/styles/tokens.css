@@ -57,6 +57,9 @@
   --accent: #1f5fbf;
   --accent-contrast: #ffffff;
   --signal: #bf1f35;
+  /* Fond et texte inversés (bouton enfoncé, info-bulle). */
+  --inverse-bg: var(--ink);
+  --inverse-text: var(--paper);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -76,6 +79,8 @@
     --accent: #8fb0ff;
     --accent-contrast: #0b1020;
     --signal: #ff6b7f;
+    --inverse-bg: #eef0f3;
+    --inverse-text: #0c1729;
   }
 }
 
@@ -95,4 +100,6 @@
   --accent: #8fb0ff;
   --accent-contrast: #0b1020;
   --signal: #ff6b7f;
+  --inverse-bg: #eef0f3;
+  --inverse-text: #0c1729;
 }

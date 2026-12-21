@@ -53,6 +53,7 @@
   function hide(): void {
     saveTutorial({ done, hidden: true });
     session.goalsOpen = false;
+    session.goalsAvailable = false;
   }
 </script>
 

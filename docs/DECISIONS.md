@@ -598,3 +598,22 @@ contrôleur et les effets qui les relient à la session.
 vie liée à la page et non à la carte. L'horloge ne pilote que l'animation :
 en Mode libre elle n'influe sur aucun calcul. Les classes de la session
 restent testables sans composant Svelte.
+
+## ADR-033 — Contrôles d'accessibilité automatiques
+
+**Contexte.** Le contraste AA et la structure ARIA se dégradent sans bruit
+quand l'interface évolue (thème sombre, badges, boutons désactivés). Les
+revues visuelles ne les attrapent pas de façon fiable.
+
+**Décision.** `@axe-core/playwright` (devDependency de `apps/web`) analyse
+`/` et `/carte` dans les thèmes clair et sombre, ainsi que l'écran étroit
+volets ouverts ; le test échoue dès qu'une violation de niveau `serious` ou
+`critical` apparaît. Les règles ne sont jamais désactivées : on corrige les
+jetons (`--inverse-bg`, `--inverse-text` pour les fonds inversés) ou les
+composants. Pour l'adaptation aux petits écrans, les volets (panneau,
+objectifs) sont fermés d'emblée de 768 à 1279 px, décidé une fois au
+démarrage par `matchMedia`, et l'écran devient en lecture seule sous 768 px.
+
+**Conséquences.** Les régressions de contraste sont détectées en CI. Axe ne
+voit pas tout (ordre de focus, lecture au lecteur d'écran) : ces points
+restent à vérifier à la main.
