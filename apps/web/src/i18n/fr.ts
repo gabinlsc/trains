@@ -375,7 +375,6 @@ export const fr = {
   },
   shortcuts: {
     title: 'Raccourcis clavier',
-    open: 'Raccourcis clavier (?)',
     rows: {
       draw: 'Voie',
       station: 'Gare',

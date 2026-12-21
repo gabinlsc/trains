@@ -68,6 +68,8 @@
 
   /** Raccourcis clavier de l'éditeur ; inactifs pendant la saisie dans un champ. */
   function onKeydown(event: KeyboardEvent): void {
+    // Sous une boîte de dialogue modale, le clavier lui appartient (Échap compris).
+    if (document.querySelector('dialog[open]')) return;
     const target = event.target instanceof Element ? event.target : null;
     const action = shortcutAction(
       {

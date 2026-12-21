@@ -123,3 +123,22 @@ test('« ? » ouvre l’aide des raccourcis et Échap la ferme', async ({ page }
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 });
+
+test('sous une boîte de dialogue, les raccourcis de l’éditeur sont inactifs', async ({ page }) => {
+  await page.goto('/carte');
+  await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible();
+  await page.keyboard.press('l');
+  const lineTool = page.getByRole('button', { name: 'Ligne (L)' });
+  await expect(lineTool).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('?');
+  const dialog = page.getByRole('dialog', { name: 'Raccourcis clavier' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('d');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(lineTool).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Démolir (D)' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+});
