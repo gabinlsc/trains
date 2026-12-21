@@ -251,6 +251,12 @@ export const fr = {
     text: 'Cette adresse ne correspond à aucune page.',
     back: 'Retour à l’accueil',
   },
+  ui: {
+    close: 'Fermer',
+    dismiss: 'Masquer la notification',
+    notifications: 'Notifications',
+    sortBy: 'Trier par {column}',
+  },
   footer: {
     attribution: 'Données : © contributeurs OpenStreetMap, INSEE, SNCF, IGN.',
   },
