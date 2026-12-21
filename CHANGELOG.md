@@ -7,6 +7,81 @@ le projet adhère au [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [0.5.0] — 2026-12-21
+
+Refonte de l'interface : l'écran de carte devient un écran de jeu, avec la
+nouvelle identité « grandes gares », sur le mode libre.
+
+### Ajouté
+
+- Identité « grandes gares » : jetons de couleur clairs et sombres (encre,
+  papier, jaune signal), polices Archivo, Inter et JetBrains Mono
+  auto-hébergées (ADR-031), composants d'interface (onglets, tuiles,
+  tableaux triables, boîtes de dialogue, infobulles, notifications) et
+  graphiques SVG accessibles.
+- Écran de jeu : bandeau (indicateurs, horloge, vitesse, pause, thème),
+  panneau latéral à onglets Construire, Lignes, Gares, Finances,
+  Statistiques et Partie, repliable ; session de jeu partagée par l'écran
+  (ADR-032).
+- Outils Gare, Bifurcation et Démolir ; raccourcis 1, 2, 3, S, D et ?, avec
+  une aide des raccourcis (touche ?) ; raccourcis inactifs pendant la
+  saisie d'un champ ou sous une boîte de dialogue.
+- Onglet Gares (tableau triable, part du train par commune), onglet
+  Finances (coûts, recettes, solde) et onglet Statistiques.
+- Bulles de demande sur la carte et barre de calques à puces.
+- Trains animés selon l'horaire des lignes, à 10 mises à jour par seconde au
+  plus, immobiles en pause, onglet masqué ou avec
+  `prefers-reduced-motion: reduce`.
+- Objectifs et tutoriel d'accueil.
+- Moteur : part du train par commune et position des trains à une heure
+  donnée.
+- Petits écrans en consultation et contrôles d'accessibilité automatiques
+  (ADR-033).
+- Affichage « Demande indisponible » (et non 0 ou NaN) quand les données de
+  communes manquent.
+
+### Modifié
+
+- La page d'accueil perd son texte d'état du projet et devient une entrée
+  vers le jeu ; le lien « Matériel roulant » n'est plus dans l'en-tête de la
+  carte mais dans l'onglet Lignes.
+- Communes masquées par défaut sur la carte ; nombre de communes du bassin
+  calculé par le moteur.
+- Tri numérique des tableaux.
+
+### Supprimé
+
+- Ancien tableau de bord (`Dashboard`), remplacé par l'onglet Statistiques.
+- Panneau de calques (`LayersPanel`), remplacé par la barre de calques.
+- Barre d'outils (`Toolbar`), remplacée par l'onglet Construire.
+- Panneau de partie (`GamePanel`), remplacé par l'onglet Partie.
+- Texte d'état de la page d'accueil ; ligne de démonstration (`demo-line`).
+
+### Fonctions conservées (liste de contrôle du design, § 6)
+
+- [x] Calques et réseau fantôme : barre de calques (`LayersBar`, catalogue
+      `map/layers/catalog.ts`, calque `real-network`).
+- [x] Relief et courbes de niveau : calques `hillshade` et `contours`.
+- [x] Tracé, courbes et aimantation : onglet Construire, `editor/controller.ts`
+      et `editor/snap.ts`.
+- [x] Profil en long, ligne rouge et ouvrages proposés : bouton « profil » de
+      l'onglet Construire, `ProfileDrawer`.
+- [x] Gares, bifurcations, raccordements : outils Gare et Bifurcation de
+      l'onglet Construire, inspecteur, onglet Gares.
+- [x] Lignes, arrêts, cadence, amplitude : onglet Lignes (`LinesPanel`).
+- [x] Matériel roulant et compatibilités : lien vers la page catalogue
+      `/materiel` dans l'onglet Lignes.
+- [x] Marches types et horaires : onglet Lignes et trains animés.
+- [x] Demande, tableau de bord, matrice, carte de chaleur : onglet
+      Statistiques (matrice des temps, case de chaleur), bulles de demande.
+- [x] Annuler et rétablir illimités : boutons du panneau latéral, Ctrl+Z,
+      Ctrl+Maj+Z, Ctrl+Y.
+- [x] Sauvegarde locale, import et export JSON, export GeoJSON : onglet
+      Partie.
+- [x] Thème clair et sombre : bascule du bandeau (et de l'accueil).
+- [x] Attributions des données : contrôle d'attribution de la carte et pied
+      de la page d'accueil.
+
 ## [0.4.0] — 2026-11-19
 
 Moteur et services : coûts, matériel roulant, lignes commerciales, marches
@@ -159,7 +234,8 @@ Phase 0 — Fondations : le projet est outillé, testé et déployable.
 
 - Le hook `pre-commit` n'échoue plus quand aucun fichier n'est indexé.
 
-[Non publié]: https://github.com/gabinlsc/trains/compare/v0.4.0...HEAD
+[Non publié]: https://github.com/gabinlsc/trains/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/gabinlsc/trains/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/gabinlsc/trains/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/gabinlsc/trains/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/gabinlsc/trains/compare/v0.1.0...v0.2.0

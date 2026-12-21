@@ -7,6 +7,14 @@ fréquentation, rentabilité, impact carbone.
 
 Production : <https://trains.glsc.fr>
 
+## L'écran de jeu
+
+La carte de France est l'écran de jeu : un bandeau en haut (indicateurs,
+horloge, pause, thème), un panneau à onglets (Construire, Lignes, Gares,
+Finances, Statistiques, Partie), une liste d'objectifs, une barre de calques,
+des bulles de demande autour des communes et des trains animés qui circulent
+selon l'horaire des lignes. Aucune capture d'écran n'est fournie.
+
 ## Prérequis
 
 - Node.js 22 LTS (voir `.nvmrc`)
