@@ -27,6 +27,8 @@ test('la partie est sauvegardée dans le navigateur et survit au rechargement', 
   await panel.getByLabel('Nom de la partie').fill('Transversale');
   await panel.getByLabel('Nom de la partie').press('Enter');
   await drawLine(page);
+  // Le raccourci d'outil a rouvert l'onglet Construire : retour à l'onglet Partie.
+  await page.getByRole('tab', { name: 'Partie' }).click();
   await expect(panel.getByText('Enregistré dans ce navigateur')).toBeVisible();
   await page.reload();
   await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible();

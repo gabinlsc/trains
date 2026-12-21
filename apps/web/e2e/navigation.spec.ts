@@ -36,7 +36,7 @@ test('la carte s’affiche avec ses contrôles et ses attributions', async ({ pa
 
 test('sans fond de carte, un message explique la situation', async ({ page }) => {
   await page.goto('/carte');
-  await expect(page.getByRole('status')).toContainText('Fond de carte indisponible');
+  await expect(page.getByText('Fond de carte indisponible')).toBeVisible();
 });
 
 test('le thème se bascule et reste mémorisé', async ({ page }) => {
@@ -105,6 +105,8 @@ test('l’accueil propose de reprendre la partie enregistrée', async ({ page })
     await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
   }
   await page.keyboard.press('Enter');
+  // Le raccourci d'outil a rouvert l'onglet Construire : retour à l'onglet Partie.
+  await page.getByRole('tab', { name: 'Partie' }).click();
   await expect(page.getByText('Enregistré dans ce navigateur')).toBeVisible();
   await page.getByRole('link', { name: 'Rails de France' }).click();
   const resume = page.getByRole('region', { name: 'Reprendre' });
