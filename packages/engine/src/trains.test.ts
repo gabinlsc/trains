@@ -64,6 +64,29 @@ describe('trainsAt', () => {
     expect(r).toContainEqual({ lineId: 'L1', distanceM: 4000, direction: 1 });
   });
 
+  it('interpole aller et retour sur des tronçons inégaux, horaire asymétrique', () => {
+    const s = line({
+      stopDistancesM: [0, 4000, 10_000],
+      stops: [
+        { arrivalS: 0, departureS: 0 },
+        { arrivalS: 200, departureS: 260 },
+        { arrivalS: 860, departureS: 860 },
+      ],
+    });
+    const at = (sec: number) => trainsAt([s], 6 * 60 + sec / 60);
+    const dist = (sec: number, direction: 0 | 1) =>
+      at(sec).find((p) => p.direction === direction)?.distanceM as number;
+    // Aller, t = 100 s : tronçon 0->4000 sur 200 s, moitié => 2000 m.
+    expect(dist(100, 0)).toBeCloseTo(2000, 6);
+    // Aller, t = 500 s : tronçon 4000->10000 de 260 à 860 s, f = 240/600 = 0,4 => 6400 m.
+    expect(dist(500, 0)).toBeCloseTo(6400, 6);
+    // Retour miroir : arrêts à 0 s (10000 m), 600-660 s (4000 m), 860 s (0 m).
+    // t = 100 s : f = 100/600 => 10000 - 6000/6 = 9000 m.
+    expect(dist(100, 1)).toBeCloseTo(9000, 6);
+    // t = 500 s : f = 500/600 => 10000 - 5000 = 5000 m.
+    expect(dist(500, 1)).toBeCloseTo(5000, 6);
+  });
+
   it('renvoie [] pour les services invalides', () => {
     expect(trainsAt([], 400)).toEqual([]);
     expect(

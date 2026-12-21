@@ -10,6 +10,11 @@ export interface TrainService {
   lastDepartureMin: number;
 }
 
+/**
+ * `direction` : 0 = aller (dans l'ordre des arrêts), 1 = retour.
+ * `distanceM` est toujours mesurée depuis le premier arrêt (0 au premier arrêt),
+ * dans les deux sens : un train retour va de la distance du dernier arrêt vers 0.
+ */
 export interface TrainPosition {
   lineId: string;
   distanceM: number;
