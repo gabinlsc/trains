@@ -11,13 +11,12 @@
 
   let { session }: { session: GameSession } = $props();
   const clock = $derived(session.clock);
-  const editor = $derived(session.editor);
   const demand = $derived(session.demand);
 
   // Seule une demande calculée compte : chargement ou échec valent « indisponible ».
   const figures = $derived(
     hudFigures(
-      networkKpis(editor.network, demand.status === 'unavailable' ? null : demand.result),
+      networkKpis(session.snapshot.network, demand.status === 'unavailable' ? null : demand.result),
       demand.status === 'unavailable' ? null : demand.result,
     ),
   );

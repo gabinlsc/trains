@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { t } from '../i18n/index.ts';
   import MapView from '../map/MapView.svelte';
@@ -24,6 +24,15 @@
   // Sous 768 px, consultation seule : le réseau ne se modifie plus.
   $effect(() => {
     session.editor.readOnly = session.small;
+  });
+
+  // Instantané du réseau : suit chaque modification, sauf pendant un glisser.
+  $effect(() => {
+    const network = session.editor.network;
+    const moving = session.editor.moving;
+    untrack(() => {
+      session.snapshot.sync(network, moving);
+    });
   });
 
   // Avance l'horloge à chaque image ; rien ne tourne onglet masqué.

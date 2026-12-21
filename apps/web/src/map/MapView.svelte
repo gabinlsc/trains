@@ -220,10 +220,10 @@
   // en pause ni onglet masqué ; avec mouvement réduit, positions figées.
   /** Positions courantes des trains (attribut `data-trains`, lu par les tests E2E). */
   let trainsSignature = $state('');
-  const trainServicesNow = $derived(trainServices(editor.network));
+  const trainServicesNow = $derived(trainServices(session.snapshot.network));
   $effect(() => {
     const services = trainServicesNow;
-    const network = editor.network;
+    const network = session.snapshot.network;
     const clock = session.clock;
     const push = (): void => {
       const data = trainFeatures(network, services, trainsAt(services, clock.minuteOfDay));

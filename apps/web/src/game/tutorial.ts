@@ -1,6 +1,6 @@
-import type { DemandResult } from '@trains/engine';
+import { polylineLength, type DemandResult } from '@trains/engine';
 import type { Network } from '@trains/shared';
-import { networkKpis } from '../demand/kpis.ts';
+import { smoothedPath } from '../editor/geometry.ts';
 import type { MessageKey } from '../i18n/index.ts';
 import type { PanelTab } from './session.svelte.ts';
 
@@ -21,6 +21,14 @@ export interface TutorialStep {
   progress: (ctx: TutorialContext) => number;
 }
 
+/** Longueur de voie (km), tronçons lissés : sans le coût du bilan complet du réseau. */
+function trackKm(network: Network): number {
+  let meters = 0;
+  for (const segment of Object.values(network.segments))
+    meters += polylineLength(smoothedPath(network, segment));
+  return meters / 1000;
+}
+
 /** Cadence maximale (minutes) qui compte comme « un train toutes les 30 minutes ». */
 const FREQUENT_HEADWAY_MIN = 30;
 
@@ -29,7 +37,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     id: 'track5km',
     label: 'goals.track5km',
     target: 5,
-    progress: (ctx) => networkKpis(ctx.network, null).trackKm,
+    progress: (ctx) => trackKm(ctx.network),
   },
   {
     id: 'twoStations',

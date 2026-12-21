@@ -74,6 +74,8 @@ export class EditorStore {
   activeLine = $state<Id | null>(null);
   /** Consultation seule : toute modification du réseau est refusée. */
   readOnly = $state(false);
+  /** Un nœud est en cours de déplacement (glisser) : les calculs lourds patientent. */
+  moving = $state(false);
   canUndo = $state(false);
   canRedo = $state(false);
   undoLabel = $state<string | null>(null);
@@ -154,10 +156,12 @@ export class EditorStore {
 
   /** Glisser un nœud : toutes les positions intermédiaires fusionnent en une étape. */
   moveNode(id: Id, position: Position): void {
+    this.moving = true;
     this.execute('Déplacer un nœud', (n) => moveNode(n, id, position), `move:${id}`);
   }
 
   endMove(): void {
+    this.moving = false;
     this.history.seal();
   }
 

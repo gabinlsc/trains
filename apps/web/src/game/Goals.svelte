@@ -21,7 +21,7 @@
   const rows = $derived(
     TUTORIAL_STEPS.map((step) => ({
       step,
-      value: step.progress({ network: session.editor.network, demand, visitedTabs: visited }),
+      value: step.progress({ network: session.snapshot.network, demand, visitedTabs: visited }),
     })),
   );
 

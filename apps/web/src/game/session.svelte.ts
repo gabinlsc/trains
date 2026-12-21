@@ -5,6 +5,7 @@ import { OverlayManager } from '../map/layers/overlays.svelte.ts';
 import { GamePersistence } from '../storage/persistence.svelte.ts';
 import { GameStorage } from '../storage/projects.ts';
 import { GameClock } from './clock.svelte.ts';
+import { NetworkSnapshot } from './snapshot.svelte.ts';
 import { loadTutorial } from './tutorial.ts';
 
 export type PanelTab = 'build' | 'lines' | 'stations' | 'finance' | 'stats' | 'game';
@@ -16,6 +17,8 @@ export class GameSession {
   readonly overlays = new OverlayManager();
   readonly persistence: GamePersistence;
   readonly clock = new GameClock();
+  /** Réseau pour les calculs lourds : limité pendant un glisser (voir NetworkSnapshot). */
+  readonly snapshot = new NetworkSnapshot(this.editor.network);
   tab = $state<PanelTab>('build');
   panelOpen = $state(true);
   /** Colonne Objectifs affichée ; masquée pour de bon une fois fermée. */
@@ -67,6 +70,7 @@ export class GameSession {
   /** Écrit la sauvegarde en attente et libère le worker de demande. */
   dispose(): void {
     this.persistence.schedule.flush();
+    this.snapshot.dispose();
     this.demand.dispose();
   }
 }

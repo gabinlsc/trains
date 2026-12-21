@@ -46,6 +46,22 @@ function lineOf(n: Network): Line {
   return line;
 }
 
+describe('mémoïsation de l’exploitation', () => {
+  it('ne recalcule pas une ligne pour un même réseau', () => {
+    const n = network();
+    expect(analyseLine(n, lineOf(n))).toBe(analyseLine(n, lineOf(n)));
+  });
+
+  it('recalcule pour un autre réseau ou une autre ligne', () => {
+    const n = network();
+    const other = network();
+    expect(analyseLine(other, lineOf(other))).not.toBe(analyseLine(n, lineOf(n)));
+    const slower = { ...lineOf(n), headwayMin: 30 };
+    expect(analyseLine(n, slower)).not.toBe(analyseLine(n, lineOf(n)));
+    expect(analyseLine(n, slower).fleet).not.toBe(analyseLine(n, lineOf(n)).fleet);
+  });
+});
+
 describe('exploitation d’une ligne', () => {
   it('calcule horaire, vitesse moyenne, parc et coûts', () => {
     const n = network();
