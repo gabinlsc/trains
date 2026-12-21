@@ -30,7 +30,7 @@
   <table class="sr">
     <caption>{label}</caption>
     <tbody>
-      {#each bars as b (b.label)}
+      {#each bars as b, i (i)}
         <tr><th scope="row">{b.label}</th><td>{format(b.value)}</td></tr>
       {/each}
     </tbody>
