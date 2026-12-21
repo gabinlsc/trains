@@ -185,10 +185,10 @@
     max-height: 45%;
     overflow: auto;
     padding: var(--space-2) var(--space-4) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-m);
+    border: var(--border-strong);
+    border-radius: var(--radius-l);
     background: var(--surface);
-    box-shadow: 0 2px 12px rgb(0 0 0 / 0.12);
+    box-shadow: var(--shadow-block);
   }
 
   header {
@@ -199,7 +199,8 @@
 
   h2 {
     margin: 0;
-    font-size: 0.9375rem;
+    font: 800 0.95rem var(--font-display);
+    font-stretch: 85%;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
@@ -214,6 +215,11 @@
     background: none;
     color: var(--text);
     cursor: pointer;
+  }
+
+  .toggle:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .toggle svg {
@@ -238,8 +244,8 @@
   }
 
   .terrain {
-    fill: color-mix(in srgb, #a0794b 35%, transparent);
-    stroke: #a0794b;
+    fill: color-mix(in srgb, var(--ink) 14%, var(--land));
+    stroke: var(--ink);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
@@ -282,8 +288,8 @@
   }
 
   .key.terrain {
-    background: color-mix(in srgb, #a0794b 35%, transparent);
-    border: 1px solid #a0794b;
+    background: color-mix(in srgb, var(--ink) 14%, var(--land));
+    border: 1px solid var(--ink);
   }
 
   .key.track {

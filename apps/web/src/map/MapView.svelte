@@ -22,6 +22,7 @@
   import { EditorController } from '../editor/controller.ts';
   import type { SnapTarget } from '../editor/snap.ts';
   import ProfileDrawer from '../editor/ProfileDrawer.svelte';
+  import ShortcutsHelp from '../game/ShortcutsHelp.svelte';
   import { loadDataFile, type Table } from './layers/data.ts';
   import { DATA_ATTRIBUTIONS } from './layers/catalog.ts';
   import { demandBubbles } from './layers/demand-bubbles.ts';
@@ -58,6 +59,8 @@
       stationsRequested = false;
     }
   }
+
+  let helpOpen = $state(false);
 
   /** Champs où l'on saisit du texte ; une case à cocher garde le focus sans rien saisir. */
   const TYPING =
@@ -117,7 +120,7 @@
         editor.deleteSelection();
         break;
       case 'help':
-        // L'aide des raccourcis arrive avec l'écran d'aide.
+        helpOpen = true;
         break;
     }
   }
@@ -295,6 +298,7 @@
     aria-label={t('map.label')}
     data-trains={trainsSignature}
   ></div>
+  <ShortcutsHelp bind:open={helpOpen} />
   {#if !webglError}
     <ProfileDrawer store={editor} bind:open={session.profileOpen} />
   {/if}

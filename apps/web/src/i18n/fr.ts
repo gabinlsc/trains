@@ -5,31 +5,26 @@
 export const fr = {
   app: {
     name: 'Rails de France',
-    tagline: 'Construisez le réseau ferroviaire français de vos rêves.',
   },
   landing: {
-    status: 'Bientôt disponible',
-    pitch:
-      'Tracez des voies sur la carte réelle de la France, placez des gares, créez des lignes : le jeu calcule aussitôt le coût, les temps de parcours, la fréquentation et l’impact carbone.',
-    features: {
-      build: {
-        code: 'A',
-        title: 'Infrastructure',
-        text: 'Voies, ouvrages d’art, gares et raccordements, avec relief et zones protégées.',
-      },
-      services: {
-        code: 'B',
-        title: 'Dessertes',
-        text: 'Lignes TGV, Intercités, TER ou RER, matériel roulant réaliste, fréquences.',
-      },
-      impact: {
-        code: 'C',
-        title: 'Conséquences',
-        text: 'Coûts, temps de parcours, fréquentation, rentabilité et CO₂ évité.',
-      },
+    title: 'Bâtis le rail de demain.',
+    lead: 'Tracez des voies sur la carte réelle de la France, placez des gares, créez des lignes : le jeu calcule aussitôt le coût, les temps de parcours, la fréquentation et l’impact carbone.',
+    modes: 'Modes de jeu',
+    career: {
+      title: 'Carrière',
+      text: 'Des missions et un budget à tenir, région après région.',
+      soon: 'Bientôt',
+    },
+    free: {
+      title: 'Mode libre',
+      text: 'Un budget illimité et toute la France à relier.',
     },
     openMap: 'Ouvrir la carte',
-    diagramLabel: 'Schéma de la ligne A, de Brest à Strasbourg, desservant cinq gares',
+    resume: {
+      title: 'Reprendre',
+      text: '« {name} », enregistrée le {date}.',
+      action: 'Reprendre la partie',
+    },
   },
   nav: {
     home: 'Accueil',
@@ -377,6 +372,26 @@ export const fr = {
     title: 'Page introuvable',
     text: 'Cette adresse ne correspond à aucune page.',
     back: 'Retour à l’accueil',
+  },
+  shortcuts: {
+    title: 'Raccourcis clavier',
+    open: 'Raccourcis clavier (?)',
+    rows: {
+      draw: 'Voie',
+      station: 'Gare',
+      junction: 'Bifurcation',
+      line: 'Ligne',
+      select: 'Sélection',
+      delete: 'Démolir',
+      stats: 'Statistiques',
+      undo: 'Annuler',
+      redo: 'Rétablir',
+      finish: 'Terminer le tracé ou la ligne',
+      cancel: 'Annuler le geste, quitter l’outil',
+      back: 'Retirer le dernier point ou arrêt',
+      remove: 'Supprimer la sélection',
+      help: 'Afficher cette aide',
+    },
   },
   ui: {
     close: 'Fermer',
