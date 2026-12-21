@@ -560,3 +560,23 @@ teinte.
 
 **Conséquences.** Aucune incohérence possible entre le tableau de bord et
 les panneaux : tous lisent les mêmes calculs.
+
+## ADR-031 — Polices auto-hébergées par Fontsource
+
+**Contexte.** La nouvelle identité demande trois familles : Archivo (titres,
+chasse réduite), Inter (texte) et JetBrains Mono (chiffres). La politique de
+sécurité de production n'autorise que `font-src 'self'` : aucune feuille ni
+fichier de police ne peut venir d'un service tiers.
+
+**Décision.** Les polices sont des dépendances `@fontsource-variable/*`
+(licence OFL), importées dans `main.ts` et empaquetées par Vite avec le reste
+des ressources. Archivo est chargée par la feuille `wdth.css`, qui porte les
+axes de graisse et de chasse (`font-stretch`) ; Inter et JetBrains Mono par
+leur `index.css`. Les piles de repli système restent déclarées dans les
+variables `--font-display`, `--font-sans` et `--font-mono`.
+
+**Conséquences.** Aucune requête vers un domaine tiers à l'exécution. Le
+poids du paquet augmente de quelques centaines de ko de fichiers `woff2`,
+chargés à la demande par sous-ensemble Unicode (`unicode-range`) : seuls les
+alphabets utilisés sont téléchargés. Les anciens jetons de couleur restent
+définis comme alias des nouveaux.
