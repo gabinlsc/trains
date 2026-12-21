@@ -7,8 +7,9 @@ test.beforeEach(async ({ page }) => {
 const chip = (page: Page, name: string) =>
   page.getByRole('region', { name: 'Calques' }).getByRole('button', { name });
 
-test('la barre propose les puces ; demande et communes actives, relief non', async ({ page }) => {
+test('la barre propose les puces ; demande active, communes et relief non', async ({ page }) => {
   await expect(chip(page, 'Demande')).toHaveAttribute('aria-pressed', 'true');
+  await expect(chip(page, 'Communes')).toHaveAttribute('aria-pressed', 'false');
   await expect(chip(page, 'Réseau réel')).toHaveAttribute('aria-pressed', 'false');
   await expect(chip(page, 'Relief')).toHaveAttribute('aria-pressed', 'false');
   await expect(chip(page, 'Montées en gare')).toHaveAttribute('aria-pressed', 'false');

@@ -110,6 +110,7 @@ export const fr = {
       train: 'prend le train',
       car: 'en voiture',
       size: 'taille = habitants',
+      unavailable: 'Demande indisponible',
     },
     loading: 'chargement…',
     error: 'données indisponibles',

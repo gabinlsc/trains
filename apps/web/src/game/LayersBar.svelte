@@ -53,8 +53,12 @@
     {/if}
   </p>
   <ul class="legend" aria-label={t('layers.legend.title')}>
-    <li><span class="dot train" aria-hidden="true"></span>{t('layers.legend.train')}</li>
-    <li><span class="dot car" aria-hidden="true"></span>{t('layers.legend.car')}</li>
+    {#if session.demand.status === 'unavailable'}
+      <li><span class="dot unknown" aria-hidden="true"></span>{t('layers.legend.unavailable')}</li>
+    {:else}
+      <li><span class="dot train" aria-hidden="true"></span>{t('layers.legend.train')}</li>
+      <li><span class="dot car" aria-hidden="true"></span>{t('layers.legend.car')}</li>
+    {/if}
     <li>{t('layers.legend.size')}</li>
   </ul>
 </section>
@@ -104,6 +108,9 @@
   }
   .train {
     background: var(--rail);
+  }
+  .unknown {
+    background: #8a8f98;
   }
   .car {
     background: var(--car);

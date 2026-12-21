@@ -11,6 +11,10 @@ export interface BubbleProperties {
 /** Couleurs du jeu : orange pour la voiture, sarcelle pour le train. */
 const CAR = '#E4703A';
 const TRAIN = '#13897F';
+/** Demande indisponible : gris neutre, jamais confondu avec « personne ne prend le train ». */
+const UNKNOWN = '#8A8F98';
+/** Valeur de `share` des bulles quand la demande est indisponible. */
+export const UNKNOWN_SHARE = -1;
 /** Part du train à partir de laquelle une commune est entièrement teintée « train ». */
 const FULL_TRAIN_SHARE = 0.3;
 /** Racine de la population de la plus grande commune (Paris, environ 2,1 M). */
@@ -23,7 +27,7 @@ const SQRT_MAX_POPULATION = 1500;
  */
 export function demandBubbles(
   table: Table,
-  shares: readonly number[] | null,
+  shares: readonly number[] | null | 'unavailable',
 ): FeatureCollection<Point, BubbleProperties> {
   const column = (name: string): number => {
     const i = table.fields.indexOf(name);
@@ -41,7 +45,10 @@ export function demandBubbles(
     features.push({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [x, y] },
-      properties: { population: Number(row[population]) || 0, share: shares?.[i] ?? 0 },
+      properties: {
+        population: Number(row[population]) || 0,
+        share: shares === 'unavailable' ? UNKNOWN_SHARE : (shares?.[i] ?? 0),
+      },
     });
   });
   return { type: 'FeatureCollection', features };
@@ -80,6 +87,8 @@ export function bubbleLayers(_theme: Theme): LayerSpecification[] {
           'interpolate',
           ['linear'],
           ['get', 'share'],
+          UNKNOWN_SHARE,
+          UNKNOWN,
           0,
           CAR,
           FULL_TRAIN_SHARE,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Table } from './data.ts';
-import { bubbleLayers, demandBubbles } from './demand-bubbles.ts';
+import { bubbleLayers, demandBubbles, UNKNOWN_SHARE } from './demand-bubbles.ts';
 
 const table: Table = {
   fields: ['nom', 'population', 'lng', 'lat'],
@@ -28,6 +28,14 @@ describe('bulles de demande', () => {
     const fc = demandBubbles(table, null);
     expect(fc.features).toHaveLength(3);
     expect(fc.features.every((f) => f.properties.share === 0)).toBe(true);
+  });
+
+  it('marque toutes les bulles comme inconnues quand la demande est indisponible', () => {
+    const fc = demandBubbles(table, 'unavailable');
+    expect(fc.features).toHaveLength(3);
+    expect(fc.features.every((f) => f.properties.share === UNKNOWN_SHARE)).toBe(true);
+    expect(UNKNOWN_SHARE).toBeLessThan(0);
+    expect(JSON.stringify(bubbleLayers('light')[0]?.paint)).toContain('#8A8F98');
   });
 
   it('lève une erreur sans colonnes lng/lat/population', () => {

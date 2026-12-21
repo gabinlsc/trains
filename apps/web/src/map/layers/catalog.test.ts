@@ -42,12 +42,12 @@ describe('catalogue des calques', () => {
     }
   });
 
-  it('affiche par défaut la demande, le réseau réel et les communes', () => {
+  it('affiche par défaut la demande et le réseau réel', () => {
     expect(
       OVERLAYS.filter((o) => o.defaultVisible)
         .map((o) => o.id)
         .sort(),
-    ).toEqual(['communes', 'demand', 'real-network']);
+    ).toEqual(['demand', 'real-network']);
   });
 
   it('crédite les producteurs de données', () => {

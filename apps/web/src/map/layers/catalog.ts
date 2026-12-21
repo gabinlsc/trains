@@ -404,7 +404,7 @@ export const OVERLAYS: readonly OverlayDefinition[] = [
     id: 'communes',
     group: 'population',
     label: 'layers.communes',
-    defaultVisible: true,
+    defaultVisible: false,
     swatch: (t) => (t === 'dark' ? '#c9a227' : '#b08a12'),
     hidesBasemapLayers: ['places_locality', 'places_subplace'],
     load: async () =>

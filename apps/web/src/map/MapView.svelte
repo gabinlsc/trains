@@ -225,7 +225,10 @@
   // Bulles de demande : la source est mise à jour à chaque résultat, jamais recréée.
   $effect(() => {
     const table = demand.zonesTable;
-    if (table) overlays.setData('demand', demandBubbles(table, demand.result?.zoneShares ?? null));
+    if (!table) return;
+    const shares =
+      demand.status === 'unavailable' ? 'unavailable' : (demand.result?.zoneShares ?? null);
+    overlays.setData('demand', demandBubbles(table, shares));
   });
 
   // La demande suit chaque modification du réseau (calcul différé, en worker).
