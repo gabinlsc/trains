@@ -512,7 +512,7 @@ export class EditorController {
   }
 
   private onNodeDown(e: MapLayerMouseEvent): void {
-    if (this.store.tool !== 'select') return;
+    if (this.store.tool !== 'select' || this.store.readOnly) return;
     const id = e.features?.[0]?.properties.id as Id | undefined;
     if (!id) return;
     e.preventDefault();

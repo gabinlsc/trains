@@ -146,7 +146,9 @@
     {/if}
   {/if}
 
-  <Inspector {store} demand={session.demand} />
+  {#if !session.small}
+    <Inspector {store} demand={session.demand} />
+  {/if}
 
   <button
     type="button"

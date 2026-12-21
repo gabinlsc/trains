@@ -80,6 +80,14 @@
         </li>
       {/each}
     </ul>
+    {#if session.narrow}
+      <Button
+        variant="ghost"
+        onclick={() => {
+          session.goalsOpen = false;
+        }}>{t('goals.close')}</Button
+      >
+    {/if}
     <Button variant="ghost" onclick={hide}>{t('goals.hide')}</Button>
   </div>
 </Panel>

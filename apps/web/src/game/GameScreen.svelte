@@ -21,6 +21,10 @@
   $effect(() => {
     if (session.small && session.editor.tool !== 'select') session.editor.setTool('select');
   });
+  // Sous 768 px, consultation seule : le réseau ne se modifie plus.
+  $effect(() => {
+    session.editor.readOnly = session.small;
+  });
 
   // Avance l'horloge à chaque image ; rien ne tourne onglet masqué.
   onMount(() => {
@@ -60,26 +64,23 @@
       </aside>
     {/if}
     <div class="slot layers" data-slot="layers"><LayersBar {session} /></div>
-    {#if session.narrow}
-      <div class="openers">
-        {#if !session.panelOpen}
-          <button
-            type="button"
-            onclick={() => {
-              session.panelOpen = true;
-            }}>{t('panel.open')}</button
-          >
-        {/if}
-        {#if session.goalsAvailable}
-          <button
-            type="button"
-            aria-expanded={session.goalsOpen}
-            onclick={() => {
-              session.goalsOpen = !session.goalsOpen;
-            }}>{t('goals.toggle')}</button
-          >
-        {/if}
-      </div>
+    {#if session.narrow && !session.panelOpen}
+      <button
+        type="button"
+        class="opener left"
+        onclick={() => {
+          session.panelOpen = true;
+        }}>{t('panel.open')}</button
+      >
+    {/if}
+    {#if session.goalsAvailable && !session.goalsOpen}
+      <button
+        type="button"
+        class="opener right"
+        onclick={() => {
+          session.goalsOpen = true;
+        }}>{t('goals.toggle')}</button
+      >
     {/if}
   </div>
 </div>
@@ -138,15 +139,10 @@
     border-right: 0;
     border-top: var(--border-strong);
   }
-  .openers {
+  .opener {
     position: absolute;
     z-index: 4;
     top: var(--space-2);
-    left: var(--space-2);
-    display: flex;
-    gap: var(--space-2);
-  }
-  .openers button {
     min-height: 2.25rem;
     padding: 0 var(--space-3);
     border: var(--border-strong);
@@ -156,7 +152,14 @@
     font: 600 0.85rem var(--font-sans);
     cursor: pointer;
   }
-  .openers button:focus-visible {
+  .opener.left {
+    left: var(--space-2);
+  }
+  /* À droite, à gauche des contrôles de zoom : le panneau ne le recouvre jamais. */
+  .opener.right {
+    right: 3.25rem;
+  }
+  .opener:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
   }

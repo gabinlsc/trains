@@ -82,6 +82,7 @@ export const fr = {
     count: '{done} / {total}',
     hide: 'Masquer les objectifs',
     toggle: 'Objectifs',
+    close: 'Fermer les objectifs',
     track5km: 'Poser 5 km de voie',
     twoStations: 'Relier deux gares',
     firstLine: 'Créer une première ligne',

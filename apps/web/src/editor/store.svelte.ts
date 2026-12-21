@@ -72,6 +72,8 @@ export class EditorStore {
   lineDraft = $state<Id[]>([]);
   /** Ligne ouverte dans le panneau des lignes. */
   activeLine = $state<Id | null>(null);
+  /** Consultation seule : toute modification du réseau est refusée. */
+  readOnly = $state(false);
   canUndo = $state(false);
   canRedo = $state(false);
   undoLabel = $state<string | null>(null);
@@ -100,6 +102,7 @@ export class EditorStore {
 
   /** Exécute une opération ; un refus (NetworkError) devient un message, pas une exception. */
   execute(label: string, apply: (network: Network) => Network, mergeKey?: string): boolean {
+    if (this.readOnly) return false;
     try {
       this.history.execute({ label, apply, ...(mergeKey ? { mergeKey } : {}) });
       this.error = null;
@@ -122,11 +125,13 @@ export class EditorStore {
   }
 
   undo(): void {
+    if (this.readOnly) return;
     this.history.undo();
     this.refresh();
   }
 
   redo(): void {
+    if (this.readOnly) return;
     this.history.redo();
     this.refresh();
   }
