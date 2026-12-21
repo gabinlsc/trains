@@ -17,6 +17,10 @@ export class GameSession {
   tab = $state<PanelTab>('build');
   panelOpen = $state(true);
   goalsOpen = $state(true);
+  /** Carte de chaleur des montées en gare (onglet Statistiques). */
+  heat = $state(false);
+  /** Tiroir du profil en long déplié. */
+  profileOpen = $state(true);
 
   constructor() {
     this.persistence = new GamePersistence(

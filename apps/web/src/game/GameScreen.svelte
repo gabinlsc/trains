@@ -3,6 +3,7 @@
   import { t } from '../i18n/index.ts';
   import MapView from '../map/MapView.svelte';
   import Hud from './Hud.svelte';
+  import SidePanel from './SidePanel.svelte';
   import type { GameSession } from './session.svelte.ts';
 
   let { session }: { session: GameSession } = $props();
@@ -30,7 +31,9 @@
 <div class="screen">
   <Hud {session} />
   <div class="body">
-    <aside class="slot panel" data-slot="panel"></aside>
+    <div class="slot panel" data-slot="panel">
+      <SidePanel {session} />
+    </div>
     <main class="stage">
       <h1 class="visually-hidden">{t('map.title')}</h1>
       <MapView {session} />

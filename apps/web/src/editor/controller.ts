@@ -396,6 +396,21 @@ export class EditorController {
       this.renderDraft();
       return;
     }
+    if (this.store.tool === 'station' || this.store.tool === 'junction') {
+      const snap = this.segmentSnap(e);
+      if (snap?.kind === 'segment') {
+        this.store.placeOnSegment(snap.id, snap.position, this.store.tool);
+      }
+      return;
+    }
+    if (this.store.tool === 'delete') {
+      const target = this.map.queryRenderedFeatures(e.point, {
+        layers: ['editor-nodes', 'editor-segments'],
+      })[0];
+      const id = target?.properties.id as Id | undefined;
+      if (id) this.store.deleteElement(id);
+      return;
+    }
     const hit = this.map.queryRenderedFeatures(e.point, {
       layers: ['editor-nodes', 'editor-segments'],
     })[0];
@@ -415,8 +430,13 @@ export class EditorController {
       this.map.getCanvas().style.cursor = this.hover.snap ? 'pointer' : 'crosshair';
       this.renderDraft();
     } else {
+      const tool = this.store.tool;
       const layers =
-        this.store.tool === 'line' ? ['editor-nodes'] : ['editor-nodes', 'editor-segments'];
+        tool === 'line'
+          ? ['editor-nodes']
+          : tool === 'station' || tool === 'junction'
+            ? ['editor-segments']
+            : ['editor-nodes', 'editor-segments'];
       const hit = this.map.queryRenderedFeatures(e.point, { layers }).length > 0;
       this.map.getCanvas().style.cursor = hit ? 'pointer' : '';
     }

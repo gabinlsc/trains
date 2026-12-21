@@ -252,4 +252,44 @@ describe('état de l’éditeur', () => {
     store.setTool('select');
     expect(store.lineDraft).toEqual([]);
   });
+
+  it('place une gare sur un tronçon en une seule étape d’historique', () => {
+    const store = new EditorStore(network());
+    const before = store.network;
+    const id = store.placeOnSegment('s_ssssss', B, 'station');
+    const node = store.network.nodes[id ?? ''];
+    expect(node).toMatchObject({
+      kind: 'station',
+      station: { type: 'gare', platforms: DEFAULT_PLATFORMS.gare },
+    });
+    expect(Object.keys(store.network.segments)).toHaveLength(2);
+    expect([...store.selection]).toEqual([id]);
+    expect(store.undoLabel).toBe('Placer une gare');
+    store.undo();
+    expect(store.network).toEqual(before);
+    expect(store.canUndo).toBe(false);
+  });
+
+  it('place une bifurcation sans gare, et refuse un tronçon inconnu', () => {
+    const store = new EditorStore(network());
+    const id = store.placeOnSegment('s_ssssss', B, 'junction');
+    expect(store.network.nodes[id ?? '']?.station).toBeUndefined();
+    expect(store.network.nodes[id ?? ''] ?? null).not.toBeNull();
+    expect(Object.keys(store.network.segments)).toHaveLength(2);
+    expect(store.undoLabel).toBe('Placer une bifurcation');
+    const after = store.network;
+    expect(store.placeOnSegment('s_inconnu', B, 'station')).toBeNull();
+    expect(store.network).toBe(after);
+  });
+
+  it('démolit un tronçon ou un nœud désigné', () => {
+    const store = new EditorStore(network());
+    store.deleteElement('s_ssssss');
+    expect(store.network.segments).toEqual({});
+    expect(store.undoLabel).toBe('Démolir');
+    store.undo();
+    store.deleteElement('n_aaaaaa');
+    expect(store.network.nodes.n_aaaaaa).toBeUndefined();
+    expect(store.network.segments).toEqual({});
+  });
 });

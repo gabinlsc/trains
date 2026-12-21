@@ -14,16 +14,12 @@
   import { Protocol } from 'pmtiles';
   import { onDestroy, onMount } from 'svelte';
   import type { GameSession } from '../game/session.svelte.ts';
+  import { shortcutAction } from '../game/shortcuts.ts';
   import { t } from '../i18n/index.ts';
   import { theme } from '../lib/theme.svelte.ts';
   import { EditorController } from '../editor/controller.ts';
   import type { SnapTarget } from '../editor/snap.ts';
-  import Dashboard from '../demand/Dashboard.svelte';
-  import Inspector from '../editor/Inspector.svelte';
-  import LinesPanel from '../editor/LinesPanel.svelte';
   import ProfileDrawer from '../editor/ProfileDrawer.svelte';
-  import Toolbar from '../editor/Toolbar.svelte';
-  import GamePanel from '../storage/GamePanel.svelte';
   import { loadDataFile, type Table } from './layers/data.ts';
   import { DATA_ATTRIBUTIONS } from './layers/catalog.ts';
   import LayersPanel from './layers/LayersPanel.svelte';
@@ -39,7 +35,6 @@
   // La session vit autant que la page : ses références ne changent pas.
   // svelte-ignore state_referenced_locally
   const { editor, demand, overlays, persistence } = session;
-  let heat = $state<boolean>(false);
   let controller: EditorController | null = null;
   let stationsRequested = false;
 
@@ -62,53 +57,66 @@
     }
   }
 
+  /** Champs où l'on saisit du texte ; une case à cocher garde le focus sans rien saisir. */
+  const TYPING =
+    'textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"])';
+
   /** Raccourcis clavier de l'éditeur ; inactifs pendant la saisie dans un champ. */
   function onKeydown(event: KeyboardEvent): void {
-    const target = event.target as HTMLElement | null;
-    // Seuls les champs de saisie bloquent les raccourcis ; une case à cocher
-    // (panneau des calques) garde le focus sans rien saisir.
-    const typing =
-      'textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"])';
-    if (target?.closest(typing)) return;
-    const mod = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
-    if (mod && key === 'z') {
-      event.preventDefault();
-      if (event.shiftKey) editor.redo();
-      else editor.undo();
-    } else if (mod && key === 'y') {
-      event.preventDefault();
-      editor.redo();
-    } else if (mod) {
-      return;
-    } else if (key === 'v') {
-      controller?.cancel();
-      editor.setTool('select');
-    } else if (key === 't') {
-      editor.setTool('draw');
-    } else if (key === 'b') {
-      editor.dashboard = !editor.dashboard;
-    } else if (key === 'l') {
-      controller?.cancel();
-      editor.setTool('line');
-    } else if (key === 'enter' && editor.tool === 'line') {
-      editor.finishLine();
-    } else if (key === 'escape' && editor.tool === 'line') {
-      editor.setTool('select');
-    } else if (key === 'backspace' && editor.tool === 'line' && editor.lineDraft.length > 0) {
-      event.preventDefault();
-      editor.removeLastStop();
-    } else if (key === 'enter' && controller?.drafting) {
-      controller.finish();
-    } else if (key === 'escape') {
-      if (controller?.drafting) controller.cancel();
-      else editor.clearSelection();
-    } else if (key === 'backspace' && controller?.drafting) {
-      event.preventDefault();
-      controller.undoPoint();
-    } else if ((key === 'delete' || key === 'backspace') && editor.selection.size > 0) {
-      event.preventDefault();
-      editor.deleteSelection();
+    const target = event.target instanceof Element ? event.target : null;
+    const action = shortcutAction(
+      {
+        key: event.key,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        shiftKey: event.shiftKey,
+        typing: Boolean(target?.closest(TYPING)),
+      },
+      {
+        tool: editor.tool,
+        drafting: controller?.drafting ?? false,
+        lineDraftLength: editor.lineDraft.length,
+        hasSelection: editor.selection.size > 0,
+      },
+    );
+    if (!action) return;
+    switch (action.kind) {
+      case 'undo':
+        event.preventDefault();
+        editor.undo();
+        break;
+      case 'redo':
+        event.preventDefault();
+        editor.redo();
+        break;
+      case 'tool':
+        controller?.cancel();
+        editor.setTool(action.tool);
+        break;
+      case 'tab':
+        session.openTab(action.tab);
+        break;
+      case 'finish':
+        if (editor.tool === 'line') editor.finishLine();
+        else controller?.finish();
+        break;
+      case 'cancel':
+        if (editor.tool !== 'select' && editor.tool !== 'draw') editor.setTool('select');
+        else if (controller?.drafting) controller.cancel();
+        else editor.clearSelection();
+        break;
+      case 'back':
+        event.preventDefault();
+        if (editor.tool === 'line') editor.removeLastStop();
+        else controller?.undoPoint();
+        break;
+      case 'delete':
+        event.preventDefault();
+        editor.deleteSelection();
+        break;
+      case 'help':
+        // L'aide des raccourcis arrive avec l'écran d'aide.
+        break;
     }
   }
 
@@ -193,7 +201,7 @@
   // Carte de chaleur : montées par gare, rapportées à la gare la plus chargée.
   $effect(() => {
     const result = demand.result;
-    if (!heat || !result) {
+    if (!session.heat || !result) {
       controller?.setHeat(null);
       return;
     }
@@ -238,14 +246,7 @@
   <div class="map" bind:this={container} role="region" aria-label={t('map.label')}></div>
   {#if !webglError}
     <LayersPanel manager={overlays} />
-    <Toolbar store={editor} />
-    <Inspector store={editor} {demand} />
-    <LinesPanel store={editor} {demand} />
-    <GamePanel store={editor} {persistence} />
-    {#if editor.dashboard}
-      <Dashboard store={editor} {demand} bind:heat />
-    {/if}
-    <ProfileDrawer store={editor} />
+    <ProfileDrawer store={editor} bind:open={session.profileOpen} />
   {/if}
   {#if basemapError}
     <p class="banner" role="status">{t('map.basemapUnavailable')}</p>

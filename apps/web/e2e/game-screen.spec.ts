@@ -22,9 +22,12 @@ test('l’heure de départ est 06:00', async ({ page }) => {
 
 test('à ×1, l’heure avance', async ({ page }) => {
   await page.goto('/carte');
-  await expect(page.getByText('Jour 1 · 06:00')).toBeVisible();
+  // Au chargement l'horloge est à 06:00 ou vient de passer à 06:01.
+  await expect(page.getByText(/Jour 1 · 06:0[0-9]/)).toBeVisible();
+  const clock = page.getByText(/Jour \d+ · \d\d:\d\d/);
+  const start = await clock.textContent();
   // 2 s réelles valent 2 min de jeu à ×1.
-  await expect(page.getByText(/Jour 1 · 06:0[1-9]/)).toBeVisible({ timeout: 5000 });
+  await expect(clock).not.toHaveText(start ?? '', { timeout: 5000 });
 });
 
 test('sans communes.json, la demande est indisponible une fois une ligne créée', async ({

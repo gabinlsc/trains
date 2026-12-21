@@ -25,7 +25,7 @@ import {
 import { SvelteSet } from 'svelte/reactivity';
 import type { SnapTarget } from './snap.ts';
 
-export type Tool = 'select' | 'draw' | 'line';
+export type Tool = 'select' | 'draw' | 'line' | 'station' | 'junction' | 'delete';
 
 /** Couleurs proposées aux nouvelles lignes, contrastées sur les deux thèmes. */
 export const LINE_COLORS = [
@@ -70,8 +70,6 @@ export class EditorStore {
   error = $state<string | null>(null);
   /** Gares cliquées pour la ligne en cours de création. */
   lineDraft = $state<Id[]>([]);
-  /** Tableau de bord ouvert. */
-  dashboard = $state(false);
   /** Ligne ouverte dans le panneau des lignes. */
   activeLine = $state<Id | null>(null);
   canUndo = $state(false);
@@ -167,6 +165,38 @@ export class EditorStore {
       for (const id of ids) if (next.segments[id]) next = removeSegment(next, id);
       for (const id of ids) if (next.nodes[id]) next = removeNode(next, id);
       return next;
+    });
+  }
+
+  /**
+   * Pose un nœud sur un tronçon (qui est scindé) : une gare, ou une simple
+   * bifurcation. Une seule étape d'historique ; le nœud est sélectionné.
+   */
+  placeOnSegment(segmentId: Id, position: Position, kind: 'station' | 'junction'): Id | null {
+    const placed: { id: Id | null } = { id: null };
+    const ok = this.execute(
+      kind === 'station' ? 'Placer une gare' : 'Placer une bifurcation',
+      (network) => {
+        const inserted = insertNodeOnSegment(network, segmentId, position);
+        placed.id = inserted.node.id;
+        if (kind === 'junction') return inserted.network;
+        return updateNode(inserted.network, inserted.node.id, {
+          station: { type: 'gare', platforms: DEFAULT_PLATFORMS.gare, terminus: false },
+        });
+      },
+    );
+    if (!ok || !placed.id) return null;
+    this.selection.clear();
+    this.selection.add(placed.id);
+    return placed.id;
+  }
+
+  /** Démolit le tronçon ou le nœud désigné (un nœud emporte ses tronçons). */
+  deleteElement(id: Id): void {
+    this.execute('Démolir', (network) => {
+      if (network.segments[id]) return removeSegment(network, id);
+      if (network.nodes[id]) return removeNode(network, id);
+      return network;
     });
   }
 

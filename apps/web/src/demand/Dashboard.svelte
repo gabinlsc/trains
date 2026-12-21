@@ -10,7 +10,8 @@
     store,
     demand,
     heat = $bindable(false),
-  }: { store: EditorStore; demand: DemandModel; heat?: boolean } = $props();
+    onclose,
+  }: { store: EditorStore; demand: DemandModel; heat?: boolean; onclose?: () => void } = $props();
 
   const count = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
   const km = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
@@ -68,7 +69,7 @@
       aria-label={t('dashboard.close')}
       title={t('dashboard.close')}
       onclick={() => {
-        store.dashboard = false;
+        onclose?.();
       }}>×</button
     >
   </header>

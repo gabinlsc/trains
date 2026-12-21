@@ -11,8 +11,7 @@
   } from './profile.ts';
   import type { EditorStore } from './store.svelte.ts';
 
-  let { store }: { store: EditorStore } = $props();
-  let open = $state(true);
+  let { store, open = $bindable(true) }: { store: EditorStore; open?: boolean } = $props();
   let profile = $state.raw<TerrainProfile | null>(null);
   let status = $state<'idle' | 'loading' | 'ready' | 'error'>('idle');
 
@@ -179,11 +178,9 @@
 <style>
   .drawer {
     position: absolute;
-    right: calc(var(--space-3) + 3.5rem);
+    right: var(--space-3);
     bottom: var(--space-8);
-    left: calc(
-      var(--space-3) + min(20rem, calc(100% - 2 * var(--space-3) - 3rem)) + var(--space-3)
-    );
+    left: var(--space-3);
     z-index: 2;
     max-height: 45%;
     overflow: auto;
@@ -192,13 +189,6 @@
     border-radius: var(--radius-m);
     background: var(--surface);
     box-shadow: 0 2px 12px rgb(0 0 0 / 0.12);
-  }
-
-  @media (max-width: 48rem) {
-    .drawer {
-      left: var(--space-3);
-      right: var(--space-3);
-    }
   }
 
   header {
